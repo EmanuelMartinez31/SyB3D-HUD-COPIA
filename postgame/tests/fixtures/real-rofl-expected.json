@@ -1,0 +1,620 @@
+{
+  "KR-8463703238.rofl": {
+    "sha256": "8265ae937d471828a1225cb85aef0b8a317d1dd94bf34363c00f2c1bf8dcf85f",
+    "version": "16.23.839.6405",
+    "sourceUrl": "https://raw.githubusercontent.com/YummiLabs/rofl-archive/main/26.23/KR-8463703238.rofl",
+    "gameLengthMs": 1809892,
+    "mode": "summoners_rift",
+    "players": [
+      {
+        "champion": "Zaahen",
+        "team": 100,
+        "kills": 1,
+        "deaths": 13,
+        "assists": 5,
+        "laneCs": 145,
+        "neutralCs": 0,
+        "goldEarned": 8364,
+        "damageToChampions": 16111,
+        "damageTaken": 48796,
+        "win": false,
+        "items": [
+          3078,
+          3047,
+          2031,
+          1054,
+          2019,
+          3133,
+          3340
+        ],
+        "runes": [
+          8437,
+          8446,
+          8473,
+          8451,
+          8345,
+          8347
+        ]
+      },
+      {
+        "champion": "LeeSin",
+        "team": 100,
+        "kills": 8,
+        "deaths": 7,
+        "assists": 6,
+        "laneCs": 13,
+        "neutralCs": 119,
+        "goldEarned": 11771,
+        "damageToChampions": 17438,
+        "damageTaken": 36227,
+        "win": false,
+        "items": [
+          3053,
+          2019,
+          3814,
+          2422,
+          6692,
+          0,
+          3340
+        ],
+        "runes": [
+          8010,
+          9111,
+          9104,
+          8014,
+          8347,
+          8304
+        ]
+      },
+      {
+        "champion": "TwistedFate",
+        "team": 100,
+        "kills": 2,
+        "deaths": 5,
+        "assists": 5,
+        "laneCs": 223,
+        "neutralCs": 0,
+        "goldEarned": 10543,
+        "damageToChampions": 11230,
+        "damageTaken": 22452,
+        "win": false,
+        "items": [
+          1056,
+          1004,
+          3157,
+          6657,
+          3094,
+          3173,
+          3340
+        ],
+        "runes": [
+          8229,
+          8226,
+          8234,
+          8237,
+          8473,
+          8242
+        ]
+      },
+      {
+        "champion": "Kaisa",
+        "team": 100,
+        "kills": 10,
+        "deaths": 4,
+        "assists": 4,
+        "laneCs": 261,
+        "neutralCs": 8,
+        "goldEarned": 15875,
+        "damageToChampions": 28793,
+        "damageTaken": 18436,
+        "win": false,
+        "items": [
+          3157,
+          6672,
+          3124,
+          1058,
+          3115,
+          1086,
+          3363
+        ],
+        "runes": [
+          8008,
+          9111,
+          9103,
+          8017,
+          8345,
+          8316
+        ]
+      },
+      {
+        "champion": "Thresh",
+        "team": 100,
+        "kills": 0,
+        "deaths": 3,
+        "assists": 12,
+        "laneCs": 27,
+        "neutralCs": 0,
+        "goldEarned": 7874,
+        "damageToChampions": 5370,
+        "damageTaken": 18311,
+        "win": false,
+        "items": [
+          3109,
+          3190,
+          3869,
+          3067,
+          1004,
+          3009,
+          3364
+        ],
+        "runes": [
+          8439,
+          8463,
+          8444,
+          8242,
+          8347,
+          8306
+        ]
+      },
+      {
+        "champion": "Jax",
+        "team": 200,
+        "kills": 9,
+        "deaths": 5,
+        "assists": 10,
+        "laneCs": 169,
+        "neutralCs": 12,
+        "goldEarned": 13139,
+        "damageToChampions": 34768,
+        "damageTaken": 36952,
+        "win": true,
+        "items": [
+          6631,
+          3157,
+          3078,
+          3047,
+          0,
+          1055,
+          3340
+        ],
+        "runes": [
+          8008,
+          9111,
+          9104,
+          8299,
+          8473,
+          8242
+        ]
+      },
+      {
+        "champion": "Naafiri",
+        "team": 200,
+        "kills": 10,
+        "deaths": 6,
+        "assists": 12,
+        "laneCs": 37,
+        "neutralCs": 201,
+        "goldEarned": 14653,
+        "damageToChampions": 21982,
+        "damageTaken": 23280,
+        "win": true,
+        "items": [
+          3071,
+          6699,
+          3111,
+          6333,
+          6695,
+          0,
+          3364
+        ],
+        "runes": [
+          8010,
+          9111,
+          9104,
+          8014,
+          8347,
+          8304
+        ]
+      },
+      {
+        "champion": "Syndra",
+        "team": 200,
+        "kills": 3,
+        "deaths": 2,
+        "assists": 10,
+        "laneCs": 296,
+        "neutralCs": 0,
+        "goldEarned": 13037,
+        "damageToChampions": 17725,
+        "damageTaken": 14450,
+        "win": true,
+        "items": [
+          1056,
+          3102,
+          2503,
+          3171,
+          4645,
+          1052,
+          3363
+        ],
+        "runes": [
+          8229,
+          8226,
+          8210,
+          8237,
+          8347,
+          8313
+        ]
+      },
+      {
+        "champion": "Ezreal",
+        "team": 200,
+        "kills": 8,
+        "deaths": 4,
+        "assists": 11,
+        "laneCs": 200,
+        "neutralCs": 4,
+        "goldEarned": 14105,
+        "damageToChampions": 28363,
+        "damageTaken": 13378,
+        "win": true,
+        "items": [
+          1086,
+          2517,
+          3042,
+          1037,
+          3078,
+          1036,
+          3363
+        ],
+        "runes": [
+          8008,
+          8009,
+          9105,
+          8017,
+          8321,
+          8316
+        ]
+      },
+      {
+        "champion": "Seraphine",
+        "team": 200,
+        "kills": 2,
+        "deaths": 4,
+        "assists": 23,
+        "laneCs": 38,
+        "neutralCs": 0,
+        "goldEarned": 9668,
+        "damageToChampions": 16931,
+        "damageTaken": 15190,
+        "win": true,
+        "items": [
+          0,
+          3869,
+          3116,
+          2530,
+          6620,
+          3158,
+          3364
+        ],
+        "runes": [
+          8214,
+          8226,
+          8210,
+          8237,
+          8347,
+          8304
+        ]
+      }
+    ]
+  },
+  "KR-8474553863.rofl": {
+    "sha256": "8442d64eb45ea53f791535be6687d3a4352be43b1062c3286b97b869bafc47a8",
+    "version": "16.23.841.8428",
+    "sourceUrl": "https://raw.githubusercontent.com/YummiLabs/rofl-archive/main/26.23/KR-8474553863.rofl",
+    "gameLengthMs": 493072,
+    "mode": "augment_aram",
+    "players": [
+      {
+        "champion": "Zoe",
+        "team": 100,
+        "kills": 6,
+        "deaths": 3,
+        "assists": 16,
+        "laneCs": 24,
+        "neutralCs": 0,
+        "goldEarned": 8035,
+        "damageToChampions": 10074,
+        "damageTaken": 6316,
+        "win": true,
+        "items": [
+          2031,
+          6655,
+          4646,
+          0,
+          0,
+          1001,
+          220013
+        ],
+        "runes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "champion": "Nocturne",
+        "team": 100,
+        "kills": 5,
+        "deaths": 4,
+        "assists": 14,
+        "laneCs": 4,
+        "neutralCs": 0,
+        "goldEarned": 7411,
+        "damageToChampions": 4990,
+        "damageTaken": 6976,
+        "win": true,
+        "items": [
+          6676,
+          3070,
+          3009,
+          1036,
+          2020,
+          2022,
+          220013
+        ],
+        "runes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "champion": "Shyvana",
+        "team": 100,
+        "kills": 5,
+        "deaths": 3,
+        "assists": 20,
+        "laneCs": 23,
+        "neutralCs": 0,
+        "goldEarned": 7823,
+        "damageToChampions": 13585,
+        "damageTaken": 9855,
+        "win": true,
+        "items": [
+          6653,
+          8010,
+          1001,
+          0,
+          0,
+          0,
+          2052
+        ],
+        "runes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "champion": "Viego",
+        "team": 100,
+        "kills": 14,
+        "deaths": 3,
+        "assists": 10,
+        "laneCs": 15,
+        "neutralCs": 0,
+        "goldEarned": 9286,
+        "damageToChampions": 14893,
+        "damageTaken": 8569,
+        "win": true,
+        "items": [
+          6672,
+          2031,
+          3111,
+          6676,
+          0,
+          0,
+          220013
+        ],
+        "runes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "champion": "Varus",
+        "team": 100,
+        "kills": 3,
+        "deaths": 2,
+        "assists": 22,
+        "laneCs": 20,
+        "neutralCs": 0,
+        "goldEarned": 7750,
+        "damageToChampions": 12525,
+        "damageTaken": 4924,
+        "win": true,
+        "items": [
+          2510,
+          2031,
+          1042,
+          0,
+          0,
+          1001,
+          2052
+        ],
+        "runes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "champion": "Lulu",
+        "team": 200,
+        "kills": 2,
+        "deaths": 6,
+        "assists": 11,
+        "laneCs": 2,
+        "neutralCs": 0,
+        "goldEarned": 6221,
+        "damageToChampions": 3371,
+        "damageTaken": 7914,
+        "win": false,
+        "items": [
+          4005,
+          1001,
+          3504,
+          3067,
+          0,
+          0,
+          0
+        ],
+        "runes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "champion": "KogMaw",
+        "team": 200,
+        "kills": 4,
+        "deaths": 7,
+        "assists": 7,
+        "laneCs": 12,
+        "neutralCs": 0,
+        "goldEarned": 6931,
+        "damageToChampions": 9403,
+        "damageTaken": 12047,
+        "win": false,
+        "items": [
+          1001,
+          2510,
+          2503,
+          0,
+          0,
+          0,
+          220013
+        ],
+        "runes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "champion": "Graves",
+        "team": 200,
+        "kills": 5,
+        "deaths": 7,
+        "assists": 6,
+        "laneCs": 30,
+        "neutralCs": 0,
+        "goldEarned": 7856,
+        "damageToChampions": 6692,
+        "damageTaken": 11286,
+        "win": false,
+        "items": [
+          3072,
+          3008,
+          6676,
+          0,
+          0,
+          0,
+          220013
+        ],
+        "runes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "champion": "Seraphine",
+        "team": 200,
+        "kills": 1,
+        "deaths": 5,
+        "assists": 10,
+        "laneCs": 3,
+        "neutralCs": 0,
+        "goldEarned": 6061,
+        "damageToChampions": 5399,
+        "damageTaken": 7196,
+        "win": false,
+        "items": [
+          6655,
+          3020,
+          2508,
+          1052,
+          1027,
+          2022,
+          220013
+        ],
+        "runes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "champion": "Rell",
+        "team": 200,
+        "kills": 3,
+        "deaths": 8,
+        "assists": 9,
+        "laneCs": 6,
+        "neutralCs": 0,
+        "goldEarned": 6838,
+        "damageToChampions": 3507,
+        "damageTaken": 20237,
+        "win": false,
+        "items": [
+          3084,
+          3111,
+          3801,
+          1011,
+          1028,
+          0,
+          220013
+        ],
+        "runes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}

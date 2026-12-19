@@ -245,15 +245,13 @@
         </div>
       </aside>
 
-      <!-- R105 · MAPA GIGANTE
-           Se abre con el botón del Stream Deck. El mapa viene en perspectiva
-           desde assets/map/grieta-3d-r124.webp; aquí solo se coloca y se mueven los
-           globos. Va por debajo de la barra (z 20) y de la tabla (z 18) para
-           que esos dos se sigan viendo tal cual. -->
+      <!-- MAPA GIGANTE: globos sobre la cámara real del juego.
+           Sin imagen de terreno de respaldo: nunca debe aparecer al abrir,
+           cerrar o esperar la confirmación de la cámara cenital.
+           Se conservan posiciones, capas y controles existentes. -->
       <section id="mapa-gigante" class="mapa-gigante" aria-hidden="true">
         <div class="mapa-mundo">
           <div class="mapa-mesa">
-            <img class="mapa-fondo" src="./assets/map/grieta-3d-r124.webp" alt="">
             <div class="mapa-globos" id="mapa-globos"></div>
           </div>
         </div>

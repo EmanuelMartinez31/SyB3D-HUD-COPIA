@@ -102,6 +102,55 @@
       "mid": "thearcmida34446",
       "bot": "thearcadc4da8e1",
       "support": "thearcsupb4a892"
+    },
+    "CRUSTACEO GAMING": {
+      "top": "crustatop250073",
+      "jungle": "crustajg8fcf24",
+      "mid": "crustamidd146bc",
+      "bot": "crustaadca2f9cf",
+      "support": "crustasup54d4e9"
+    },
+    "CRUSTACEO'S GAMING": {
+      "top": "crustatop61e8dd",
+      "jungle": "crustajg56027b",
+      "mid": "crustamid9b751d",
+      "bot": "crustaadc4159d6",
+      "support": "crustasup87048f"
+    },
+    "ESCUM": {
+      "top": "escumtopbc4b6e",
+      "jungle": "escumjge29d53",
+      "mid": "escummid5ad0c7",
+      "bot": "escumadc2f5eea",
+      "support": "escumsupd73634"
+    },
+    "YUGO ESPORTS": {
+      "top": "yugoestop71b203",
+      "jungle": "yugoesjg188b17",
+      "mid": "yugoesmid7566d4",
+      "bot": "yugoesadc9314ea",
+      "support": "yugoessup6cd0ff"
+    },
+    "TRIPLE FALCON": {
+      "top": "tripletop0131d1",
+      "jungle": "triplejg130e8b",
+      "mid": "triplemid93f6b9",
+      "bot": "tripleadc13e1c5",
+      "support": "triplesupe5b1bf"
+    },
+    "APICULTORES ESPORTS": {
+      "top": "apicultopbad3c4",
+      "jungle": "apiculjgfdc43a",
+      "mid": "apiculmid702da2",
+      "bot": "apiculadc8dd0b1",
+      "support": "apiculsupae5028"
+    },
+    "APICULTORES HIVE": {
+      "top": "apicultop89f93c",
+      "jungle": "apiculjgca6580",
+      "mid": "apiculmid8e497a",
+      "bot": "apiculadcffcbf2",
+      "support": "apiculsupbbc061"
     }
   }
 }

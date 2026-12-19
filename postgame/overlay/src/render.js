@@ -408,13 +408,23 @@ export function renderPostgame(summary, catalog) {
     );
     const label = document.getElementById(`${side}-result`);
     const gano = winner ? winner === side : /victoria|win/i.test(String(team.result || ''));
-    label.textContent = gano ? 'VICTORIA' : 'DERROTA';
-    label.classList.toggle('win', gano);
-    label.classList.toggle('loss', !gano);
+    const knownResult = winner === 'blue' || winner === 'red' || /victoria|derrota|win|loss/i.test(String(team.result || ''));
+    label.textContent = knownResult ? (gano ? 'VICTORIA' : 'DERROTA') : 'SIN CONFIRMAR';
+    label.classList.toggle('win', knownResult && gano);
+    label.classList.toggle('loss', knownResult && !gano);
   }
   document.getElementById('blue-kills').textContent = number(summary.teams.blue.kills);
   document.getElementById('red-kills').textContent = number(summary.teams.red.kills);
-  const mvp = selectMvp(summary);
+  let notice = document.getElementById('capture-notice');
+  if (!notice) {
+    notice = document.createElement('div');
+    notice.id = 'capture-notice';
+    notice.style.cssText = 'position:fixed;bottom:2px;left:0;right:0;text-align:center;font:10px sans-serif;letter-spacing:1px;color:#ffd47a;z-index:100;pointer-events:none';
+    document.body.appendChild(notice);
+  }
+  notice.textContent = summary.reduced ? summary.notice : '';
+  notice.hidden = !summary.reduced;
+  const mvp = summary.reduced ? null : selectMvp(summary);
   const views = [];
   for (const side of ['blue', 'red']) {
     const container = document.getElementById(`${side}-cards`);
@@ -425,6 +435,11 @@ export function renderPostgame(summary, catalog) {
       // el canvas WebGL tiene z-index 3 y por tanto dibuja al campeón por delante.
       const isMvp = mvp?.side === side && mvp.index === index;
       fillCard(card, player, side, catalog, isMvp, info?.[`${side}Logo`]);
+      if (summary.reduced) {
+        // Conservar su caja: models.js la usa para encuadrar el campeón.
+        card.querySelector('.runepage').style.visibility = 'hidden';
+        card.querySelector('.spellpair').style.display = 'none';
+      }
       container.appendChild(card);
       views.push({ element: card.querySelector('.model3d'), player, side });
     });

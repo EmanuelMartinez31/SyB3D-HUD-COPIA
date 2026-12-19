@@ -81,8 +81,8 @@ function sideFromTeam(value, index = 0) {
 // ============================================================================
 function playerName(player = {}, identity = {}) {
   const source = { ...identity, ...player };
-  const gameName = firstText(source.gameName, source.playerName, source.game_name);
-  const tagLine = firstText(source.tagLine, source.tagline, source.tag_line);
+  const gameName = firstText(source.gameName, source.riotIdGameName, source.playerName, source.game_name);
+  const tagLine = firstText(source.tagLine, source.riotIdTagLine, source.tagline, source.tag_line);
   if (gameName) return tagLine ? `${gameName}#${tagLine}` : gameName;
   return firstText(source.summonerName, source.name, source.displayName, identity.summonerName);
 }
@@ -160,7 +160,17 @@ function itemList(stats) {
 // Reúne KDA, daño, curación, CS, oro, visión, wards y objetos en una sola forma.
 // ============================================================================
 function normalizePlayer(raw = {}, context = {}) {
-  const stats = raw.stats && typeof raw.stats === 'object' ? raw.stats : raw;
+  const incoming = raw.stats && typeof raw.stats === 'object' ? raw.stats : raw;
+  const stats = { ...incoming };
+  const aliases = {
+    kills:'CHAMPIONS_KILLED', deaths:'NUM_DEATHS', assists:'ASSISTS', goldEarned:'GOLD_EARNED',
+    totalDamageDealtToChampions:'TOTAL_DAMAGE_DEALT_TO_CHAMPIONS', totalDamageDealt:'TOTAL_DAMAGE_DEALT', totalDamageTaken:'TOTAL_DAMAGE_TAKEN',
+    totalMinionsKilled:'MINIONS_KILLED', neutralMinionsKilled:'NEUTRAL_MINIONS_KILLED',
+    perkPrimaryStyle:'PERK_PRIMARY_STYLE', perkSubStyle:'PERK_SUB_STYLE', visionScore:'VISION_SCORE'
+  };
+  for (let i=0;i<6;i++) aliases[`perk${i}`] = `PERK${i}`;
+  for (const [field, alias] of Object.entries(aliases)) if (stats[field] === undefined || stats[field] === null) stats[field] = incoming[alias];
+  if (!Array.isArray(stats.items) && Array.isArray(raw.items)) stats.items = raw.items;
   const identity = context.identity || {};
   const champion = championFor({ ...raw, ...stats }, context.championMap);
   const kills = firstNumber(stats.kills, stats.Kills);
@@ -168,6 +178,7 @@ function normalizePlayer(raw = {}, context = {}) {
   const assists = firstNumber(stats.assists, stats.Assists);
   const role = normalizeRole(
     raw.teamPosition,
+    raw.detectedTeamPosition,
     raw.individualPosition,
     raw.position,
     raw.role,
@@ -380,11 +391,12 @@ function finalizeSummary({ gameId, gameDuration, gameCreation, teams, source, co
       ? 'red'
       : null;
   const realGameId = firstText(gameId, context.gameId);
-  if (!realGameId) return null;
+  if (!realGameId && !context.captureId) return null;
   const sumKills = (players) => players.reduce((sum, player) => sum + (player.kda.kills ?? 0), 0);
   return {
     schemaVersion: 1,
-    gameId: realGameId,
+    gameId: realGameId || null,
+    ...(context.captureId ? { captureId: context.captureId } : {}),
     observationId: context.observationId || null,
     source,
     capturedAt: new Date().toISOString(),

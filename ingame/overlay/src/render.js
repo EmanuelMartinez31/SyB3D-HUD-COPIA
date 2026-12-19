@@ -964,6 +964,24 @@ function updateFightSpell(ref, player) {
     ref.wrap.classList.remove('is-cool');
     return;
   }
+  const nativeIndicator = typeof spell?.nativeIndicator === 'string'
+    && spell.nativeIndicator.startsWith('data:image/bmp;base64,')
+    ? spell.nativeIndicator : null;
+  ref.wrap.classList.toggle('native-ultimate-progress', Boolean(nativeIndicator));
+  if (nativeIndicator) {
+    ref.nativeUltimateShown = true;
+    setImage(ref.img, nativeIndicator, 'Definitiva · indicador nativo de disponibilidad y recarga', ref.fallback, 'R');
+    ref.wrap.classList.remove('is-cool', 'is-unlearned');
+    ref.cooldown.hidden = true;
+    setText(ref.cooldown, '');
+    ref.wrap.title = 'Definitiva · disponibilidad y progreso del indicador nativo';
+    return;
+  }
+  if (ref.nativeUltimateShown) {
+    ref.nativeUltimateShown = false;
+    setImage(ref.img, activeCatalog?.ultimateUrls?.(player.champion) || [],
+      activeCatalog?.ultimateName?.(player.champion) || 'Definitiva', ref.fallback, 'R');
+  }
   const remaining = finite(spell?.remaining) ? Math.max(0, spell.remaining) : null;
   const unlearned = spell?.level === 0;
   const cooling = spell?.onCooldown === true || (remaining !== null && remaining > 0.05);
@@ -1970,8 +1988,7 @@ function renderObjective(kind, element, state) {
   const objectives = state.objectives || {};
   const camp = objectiveCamp(objectives, kind);
   const timer = element.querySelector('strong');
-  // Regla de presentación solicitada: sin cuenta atrás positiva se muestra
-  // VIVO/VIVOS. No modifica active, el icono ni la detección del sensor.
+  // Presentación: cuenta atrás positiva o VIVO/VIVOS, conservando el icono.
   if (objectives.active?.[kind] !== true && camp && finite(camp.remaining) && camp.remaining > 0) {
     setText(timer, formatTime(camp.remaining));
   } else {

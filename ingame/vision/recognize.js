@@ -5,6 +5,7 @@ const path = require('path');
 const { scaledLayout } = require('./calibration');
 const { detectDragons } = require('./dragons');
 const { detectSpellCooldowns, countSpellCells } = require('./spells');
+const { detectUltimateIndicators } = require('./ultimates');
 
 const TEMPLATE_PATH = path.join(__dirname, 'templates.json');
 let cachedTemplates = null;
@@ -333,6 +334,7 @@ function recognizeVision(buffer, options = {}) {
     topbar,
     scoreboard,
     spells,
+    ultimates: detectUltimateIndicators(bmp, options.spellRoster),
     dragonHistory: dragons.history,
     dragonSpawn: dragons.alive?.accepted ? {
       type: dragons.alive.type,

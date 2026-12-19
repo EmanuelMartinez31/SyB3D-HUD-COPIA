@@ -10,6 +10,10 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 const { normalizeEog, normalizeHistory, repairSummaryRoles } = require('./lib/normalize');
 const { createDemoSummary } = require('./demo-summary');
+const { observedContext, matchesObservation, sameGameId } = require('./lib/replay-context');
+const { replaySummary } = require('./lib/rofl-summary');
+const { currentGameProcess } = require('./lib/game-process');
+const { createLiveSummary } = require('./lib/live-summary');
 const { readGoldSeries, goldSeriesForCards } = require('./lib/gold-series');
 
 // ============================================================================
@@ -23,7 +27,8 @@ module.exports = function setupPostgame({
   injectedReadLockfile = null,
   injectedLcuGet = null,
   injectedLocalJson = null,
-  injectedChampionMap = null
+  injectedChampionMap = null,
+  injectedGameProcess = null
 }) {
   const OVERLAY_DIR = path.join(__dirname, 'overlay');
   const DATA_DIR = dataDir;
@@ -57,6 +62,8 @@ module.exports = function setupPostgame({
   let capturedCycle = -1;
   let capturePending = false;
   let pendingObservation = null;
+  let lastObservedContext = null;
+  let lastProcessContext = null;
   let nextCaptureAt = 0;
   let lastLogStatus = '';
   const requestedLiveEnds = new Set();
@@ -311,46 +318,43 @@ module.exports = function setupPostgame({
 
   // ==========================================================================
   // 6. IDENTIFICACIÓN DE UNA PARTIDA OBSERVADA
-  // SyBSensor aporta GameId y duración aunque el operador no sea jugador.
+  // Live Client aporta la composición observada, incluso sin GameId.
   // matchHistoryId() separa LA1-1759132007 → 1759132007 solo para la consulta.
   // ==========================================================================
-  function observedGameContext(game) {
-    const gameId = game?.GameId ?? game?.meta?.gameId ?? null;
-    if (gameId === null || gameId === undefined || gameId === '') return null;
-    return {
-      gameId,
-      gameDuration: game?.GameTime ?? game?.meta?.gameTime ?? null,
-      gameCreation: null
-    };
-  }
-
   function matchHistoryId(gameId) {
     const value = String(gameId ?? '').trim();
-    // Farsight entrega, por ejemplo, LA1-1759132007; esta ruta LCU espera
+    // Un identificador regional como LA1-1759132007; esta ruta LCU espera
     // únicamente la parte numérica. El resumen conserva el GameId original.
     const prefixed = /^[A-Za-z0-9]+-(\d+)$/.exec(value);
     return prefixed ? prefixed[1] : value;
   }
 
   async function getObservedGameContext() {
-    // El sensor identifica también las personalizadas observadas, aunque el
-    // operador no sea participante y la partida no aparezca en su historial.
+    // Solo el estado actual del ingame; nunca latest-gameinfo del sensor retirado.
     try {
-      const state = await localJson(`${DRAFT_ORIGIN}/ingame`);
-      const observed = observedGameContext(state);
-      if (observed) return observed;
-    } catch {}
-    try {
-      const saved = JSON.parse(
-        fs.readFileSync(
-          path.join(__dirname, '..', 'ingame', 'data', 'latest-gameinfo.json'),
-          'utf8'
-        )
-      );
-      return observedGameContext(saved);
-    } catch {
-      return null;
+      const current = observedContext(await localJson(`${DRAFT_ORIGIN}/ingame`));
+      if (current) {
+        if (lastObservedContext?.observationId !== current.observationId) lastProcessContext = null;
+        lastObservedContext = current;
+      }
+      return current || lastObservedContext;
+    } catch { return lastObservedContext; }
+  }
+
+  async function identifyObservedHistory(lock, observed, champions, series) {
+    if (observed?.players?.length !== 10) return null;
+    const found = new Map();
+    // Historial del cliente desde el que se lanzó la replay. Sin seleccionar
+    // automáticamente la última partida ni asumir que gameflow es la replay.
+    const response = await lcuGet(lock,
+      '/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=0&endIndex=99');
+    const games = response?.games?.games || (Array.isArray(response?.games) ? response.games : []);
+    for (const raw of games) {
+      const summary = normalizeHistory(raw, { championMap: champions, series });
+      if (summary?.winner && matchesObservation(summary, observed)) found.set(matchHistoryId(summary.gameId), summary);
     }
+    if (found.size > 1) throw new Error('Hay varias partidas del historial con los mismos diez jugadores y campeones; no se elegirá una por fecha');
+    return found.size === 1 ? found.values().next().value : null;
   }
 
   // ==========================================================================
@@ -373,10 +377,11 @@ module.exports = function setupPostgame({
 
   async function persistSummary(summary) {
     const json = JSON.stringify(summary, null, 2);
-    const temp = `${LATEST_PATH}.tmp`;
+    const target = summary.reduced ? path.join(DATA_DIR, 'latest-live-postgame.json') : LATEST_PATH;
+    const temp = `${target}.tmp`;
     await fs.promises.writeFile(temp, json);
-    await fs.promises.rename(temp, LATEST_PATH);
-    const safeId = String(summary.gameId || Date.now())
+    await fs.promises.rename(temp, target);
+    const safeId = String(summary.gameId || summary.captureId || Date.now())
       .replace(/[^a-zA-Z0-9_-]/g, '_')
       .slice(0, 80);
     await fs.promises.writeFile(path.join(HISTORY_DIR, `${safeId}.json`), json);
@@ -401,23 +406,57 @@ module.exports = function setupPostgame({
     status.lastError = null;
     broadcast();
     try {
+      const initialObserved = await getObservedGameContext();
+      const processContext = await Promise.resolve().then(() => injectedGameProcess ? injectedGameProcess() : currentGameProcess()).catch(() => null);
+      if (processContext) lastProcessContext = processContext;
+      let replayError = null;
+      if (processContext?.replayPath) {
+        try {
+          const stat = await fs.promises.stat(processContext.replayPath);
+          if (stat.size > 128 * 1024 * 1024) throw new Error('Replay mayor de 128 MB');
+          const buffer = await fs.promises.readFile(processContext.replayPath);
+          const summary = replaySummary(buffer, { filename: processContext.replayPath, series: await getSeriesState(), championMap, observed: initialObserved });
+          if (initialObserved && !matchesObservation(summary, initialObserved)) throw new Error('El archivo abierto no coincide con los jugadores de ingame');
+          summary.observationId = initialObserved?.observationId || null;
+          summary.identityMethod = 'active-process-replay';
+          return await acceptSummary(summary, options);
+        } catch (error) { replayError = `Replay: ${error.message}`; }
+      }
       const lock = readLockfile();
-      if (!lock) throw new Error('No se encontró el cliente de LoL');
+      if (!lock) throw new Error(replayError || 'No se encontró el cliente de LoL; puedes usar Cargar replay .rofl');
       const [champions, series, gameflow, observed] = await Promise.all([
         getChampionMap(lock),
         getSeriesState(),
         lcuGet(lock, '/lol-gameflow/v1/session').catch(() => null),
         getObservedGameContext()
       ]);
+      const processGameId = lastProcessContext?.gameId || null;
+      // Guardar el último real no significa mostrarlo como resultado de otra replay.
+      if (observed?.players?.length === 10 && viewSummary && !viewSummary.demo
+        && !matchesObservation(viewSummary, observed)) {
+        viewSummary = null;
+        visible = false;
+        broadcast();
+      }
       const context = {
         championMap: champions,
         series,
-        gameId: pendingObservation?.gameId ?? gameflow?.gameData?.gameId ?? observed?.gameId,
-        observationId: pendingObservation?.observationId || null,
-        gameDuration: gameflow?.gameData?.gameTime ?? observed?.gameDuration ?? pendingObservation?.gameDuration,
+        gameId: pendingObservation?.gameId ?? observed?.gameId ?? processGameId ?? (observed ? null : gameflow?.gameData?.gameId),
+        observationId: pendingObservation?.observationId || observed?.observationId || null,
+        gameDuration: observed?.gameDuration ?? pendingObservation?.gameDuration ?? gameflow?.gameData?.gameTime,
         gameCreation: gameflow?.gameData?.gameCreation ?? observed?.gameCreation
       };
-      const errors = [];
+      const errors = replayError ? [replayError] : [];
+      let historyMatch = null;
+      const validates = summary => {
+        if (!summary) return false;
+        if (!observed && !pendingObservation?.gameId && !processGameId) return false;
+        if (observed && !matchesObservation(summary, observed)) return false;
+        if (processGameId && !sameGameId(summary.gameId, processGameId)) return false;
+        if (historyMatch && !sameGameId(summary.gameId, historyMatch.gameId)) return false;
+        if (pendingObservation?.gameId && !sameGameId(summary.gameId, pendingObservation.gameId)) return false;
+        return true;
+      };
       let discoveredGameId = context.gameId || null;
       let incompleteSummary = null;
       for (const [endpoint, source] of [
@@ -426,9 +465,16 @@ module.exports = function setupPostgame({
       ]) {
         try {
           const data = await lcuGet(lock, endpoint);
-          discoveredGameId =
-            discoveredGameId || data?.gameId || data?.gameID || data?.game?.gameId || null;
-          const summary = normalizeEog(data, { ...context, gameId: discoveredGameId, source });
+          // No prestar un ID de gameflow a estadísticas sin identificador.
+          const raw = data?.statsBlock ? { ...data.statsBlock, ...data } : data;
+          const eogId = raw?.gameId || raw?.gameID || raw?.game?.gameId || null;
+          if (!eogId) throw new Error(`${endpoint}: estadísticas sin identificador propio; descartadas`);
+          const summary = normalizeEog(data, { ...context, gameId: null, source });
+          if (summary && !validates(summary)) {
+            errors.push(`${endpoint}: descartado; no corresponde a la partida observada`);
+            continue;
+          }
+          if (summary) discoveredGameId = summary.gameId;
           if (summary?.winner && damageCoverage(summary) === 30) {
             return await acceptSummary(summary, options);
           }
@@ -441,13 +487,36 @@ module.exports = function setupPostgame({
           errors.push(error.message);
         }
       }
+      if (observed?.players?.length === 10) {
+        try {
+          historyMatch = await identifyObservedHistory(lock, observed, champions, series);
+          if (historyMatch) {
+            context.gameId = historyMatch.gameId;
+            context.gameDuration = historyMatch.gameDuration;
+            context.gameCreation = historyMatch.gameCreation;
+            context.observationId = observed.observationId || context.observationId;
+          }
+        } catch (error) {
+          if (error.message.includes('Hay varias partidas')) throw error;
+          errors.push(`Identificación por historial: ${error.message}`);
+        }
+      }
+      if (historyMatch && validates(historyMatch)
+        && (!incompleteSummary || damageCoverage(historyMatch) >= damageCoverage(incompleteSummary))) {
+        return await acceptSummary({ ...historyMatch, observationId: context.observationId }, options);
+      }
+      discoveredGameId = historyMatch?.gameId || discoveredGameId;
       if (discoveredGameId) {
         try {
           const history = await lcuGet(
             lock,
             `/lol-match-history/v1/games/${encodeURIComponent(matchHistoryId(discoveredGameId))}`
           );
+          if (!history?.gameId || !sameGameId(history.gameId, discoveredGameId))
+            throw new Error('Historial: el identificador de la respuesta no coincide con el solicitado');
           const summary = normalizeHistory(history, { ...context, gameId: discoveredGameId });
+          if (summary && !validates(summary))
+            throw new Error('Historial descartado: no corresponde a los jugadores de la replay actual');
           if (summary?.winner && (!incompleteSummary || damageCoverage(summary) > damageCoverage(incompleteSummary))) {
             return await acceptSummary(summary, options);
           }
@@ -459,8 +528,20 @@ module.exports = function setupPostgame({
         }
       }
       if (incompleteSummary) return await acceptSummary(incompleteSummary, options);
+      const reduced = createLiveSummary(observed, { series });
+      if (reduced) {
+        reduced.captureWarnings = errors;
+        const accepted = await acceptSummary(reduced, options);
+        // Si faltan las estadísticas finales seguir intentando, sin emitir ganador.
+        if (observed.ended) {
+          capturePending = true;
+          capturedCycle = -1;
+          nextCaptureAt = Date.now() + 5000;
+        }
+        return accepted;
+      }
       if (!discoveredGameId)
-        errors.push('No se encontró GameId en Gameflow ni en los datos de SyBSensor');
+        errors.push('No se pudo identificar la replay actual en el cliente/historial; no se acepta un resumen anterior');
       throw new Error(errors.join(' | '));
     } catch (error) {
       status.lastError = error.message;
@@ -502,11 +583,11 @@ module.exports = function setupPostgame({
       summary.gameCreation = summary.gameCreation ?? previous.gameCreation ?? null;
       summary.gameDuration = summary.gameDuration ?? previous.gameDuration ?? null;
     }
-    if (summary && !summary.demo && !summary.goldSeries) {
+    if (summary && !summary.demo && !summary.reduced && !summary.goldSeries) {
       // La serie la graba el ingame (lib/gold-series.js la coloca en el orden
       // de las tarjetas). Sin serie, el resumen se guarda igual y no se dibuja.
       summary.goldSeries = goldSeriesForCards(
-        readGoldSeries(summary.gameId, summary.gameDuration),
+        readGoldSeries(summary.gameId, summary.gameDuration, { strict: summary.source === 'rofl-metadata' }),
         summary
       );
       console.log(
@@ -516,20 +597,22 @@ module.exports = function setupPostgame({
       );
     }
     await persistSummary(summary);
-    latestSummary = summary;
+    if (!summary.reduced) latestSummary = summary;
     viewSummary = summary;
     visible = true;
     status.lastCapturedAt = summary.capturedAt;
     status.lastCapturedGameId = summary.gameId;
     status.source = summary.source;
     status.lastError = null;
-    completedGameIds.add(String(summary.gameId));
-    completedSummaries.set(String(summary.gameId), summary);
-    if (summary.observationId) requestedObservationIds.add(String(summary.observationId));
+    if (summary.gameId && !summary.reduced) {
+      completedGameIds.add(String(summary.gameId));
+      completedSummaries.set(String(summary.gameId), summary);
+    }
+    if (summary.observationId && !summary.reduced) requestedObservationIds.add(String(summary.observationId));
     capturedCycle = captureCycle;
     capturePending = false;
     pendingObservation = null;
-    if (!duplicate) {
+    if (!duplicate && !summary.reduced && !summary.imported) {
       control.emit('postgame-summary-ready', {
         gameId: summary.gameId,
         observationId: summary.observationId || null,
@@ -561,6 +644,10 @@ module.exports = function setupPostgame({
         logStatus('Postpartida LCU: esperando cliente de LoL...');
         return;
       }
+      // Conservar la última composición aunque Live Client cierre al salir del nexo.
+      await getObservedGameContext();
+      const processContext = await Promise.resolve().then(() => injectedGameProcess ? injectedGameProcess() : currentGameProcess()).catch(() => null);
+      if (processContext) lastProcessContext = processContext;
       const phase = String((await lcuGet(lock, '/lol-gameflow/v1/gameflow-phase')) || '');
       status.clientConnected = true;
       status.phase = phase;
@@ -578,7 +665,7 @@ module.exports = function setupPostgame({
         nextCaptureAt = Date.now() + 5000;
         try {
           await captureSummary();
-          capturedCycle = captureCycle;
+          if (!capturePending) capturedCycle = captureCycle;
         } catch (error) {
           logStatus(`Postpartida pendiente; reintento automático en 5 s (${error.message})`);
         }
@@ -656,6 +743,36 @@ module.exports = function setupPostgame({
       res.status(500).json({ error: error.message });
     }
   });
+  app.post('/postgame/api/replay-file', (req, res, next) => {
+    const address = req.socket.remoteAddress;
+    if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(address))
+      return res.status(403).json({ ok: false, error: 'Carga de replay solo desde esta PC' });
+    if (req.headers.origin) {
+      try { if (new URL(req.headers.origin).host !== req.headers.host) throw new Error(); }
+      catch { return res.status(403).json({ ok: false, error: 'Origen no permitido' }); }
+    }
+    next();
+  }, express.raw({ type: 'application/octet-stream', limit: '128mb' }), async (req, res) => {
+    if (captureInFlight) return res.status(409).json({ ok: false, error: 'Espera a que termine la captura en curso', state: publicState() });
+    captureInFlight = true; status.capturing = true; status.lastError = null; broadcast();
+    try {
+      const filename = decodeURIComponent(String(req.headers['x-replay-name'] || 'replay.rofl'));
+      if (!/\.rofl$/i.test(filename)) throw new Error('Selecciona un archivo .rofl');
+      const observed = await getObservedGameContext();
+      const summary = replaySummary(req.body, { filename, series: await getSeriesState(), championMap, observed });
+      // La selección es explícita; si ingame está activo, exigir correspondencia.
+      const fresh = observed && Date.now() - Date.parse(observed.receivedAt) < 120000;
+      if (fresh && !matchesObservation(summary, observed)) throw new Error('La replay seleccionada no coincide con la partida de ingame. No se reemplazó el resumen');
+      summary.observationId = fresh ? observed.observationId : null;
+      summary.identityMethod = fresh ? 'selected-file-and-live-roster' : 'operator-selected-file';
+      summary.imported = true;
+      await acceptSummary(summary, { recapture: true });
+      res.json({ ok: true, state: publicState() });
+    } catch (error) {
+      status.lastError = error.message;
+      res.status(422).json({ ok: false, error: error.message, state: publicState() });
+    } finally { captureInFlight = false; status.capturing = false; broadcast(); }
+  });
   app.post('/postgame/api/control', express.json({ limit: '16kb' }), async (req, res) => {
     const action = req.body?.action;
     try {
@@ -686,7 +803,7 @@ module.exports = function setupPostgame({
 
   // ==========================================================================
   // 10. WEBSOCKET, EVENTOS COMPARTIDOS Y ARRANQUE
-  // El nexo destruido llega desde ingame/server.js; no se modifica SyBSensor.
+  // El nexo destruido y el roster llegan desde ingame/server.js.
   // ==========================================================================
   wss.on('connection', (ws) =>
     ws.send(JSON.stringify({ type: 'postgame-init', data: publicState() }))
@@ -697,6 +814,13 @@ module.exports = function setupPostgame({
     void refreshPanelInfo();
     broadcast();
   });
+  control.on('ingame-live-state', (state) => {
+    const current = observedContext(state);
+    if (!current) return;
+    if (lastObservedContext?.observationId !== current.observationId) lastProcessContext = null;
+    lastObservedContext = current;
+  });
+
   control.on('ingame-game-ended', (result) => {
     const gameId = result?.gameId === null || result?.gameId === undefined || result?.gameId === ''
       ? null : String(result.gameId);

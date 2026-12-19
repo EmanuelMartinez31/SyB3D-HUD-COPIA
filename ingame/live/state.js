@@ -306,6 +306,28 @@ class LiveStateBuilder {
     }
   }
 
+  applyUltimateVision(players, vision, gameTime, mode = null) {
+    if (mode && mode !== '5v5') return;
+    const roles = ['top', 'jungle', 'mid', 'bot', 'support'];
+    for (const [team, side] of [[1, 'blue'], [2, 'red']]) {
+      const members = players.filter(player => player.team === team);
+      const byRole = new Map(members.map(player => [player.role, player]));
+      if (members.length !== 5 || byRole.size !== 5 || roles.some(role => !byRole.has(role))) continue;
+      roles.forEach((role, row) => {
+        const cell = vision?.ultimates?.[side]?.[row];
+        if (!cell || cell.source !== 'native-ultimate-indicator'
+          || typeof cell.nativeIndicator !== 'string'
+          || !cell.nativeIndicator.startsWith('data:image/bmp;base64,')) return;
+        byRole.get(role).spells.r = {
+          nativeIndicator: cell.nativeIndicator,
+          source: cell.source, visualOnly: true, visualGameTime: gameTime,
+          level: null, remaining: null, readyAt: null, onCooldown: null,
+          cooldownKnown: false
+        };
+      });
+    }
+  }
+
   applySpellVision(players, vision, gameTime, mode = null) {
     const roleOrder = ['top', 'jungle', 'mid', 'bot', 'support'];
     for (const team of [1, 2]) {
@@ -552,11 +574,12 @@ class LiveStateBuilder {
     }
     // Primero se adoptan muertes/historial; una aparición observada en este
     // mismo fotograma es evidencia actual y se aplica al final, no al revés.
-    if (vision.dragonSpawn) this.objectives.observeDragonSpawn(vision.dragonSpawn.type, gameTime);
+    if (vision.dragonSpawn) this.objectives.observeDragonSpawn(vision.dragonSpawn.type, gameTime, 'vision');
     if (vision.grubSpawn === true) this.objectives.observeGrubSpawn(gameTime);
     if (vision.dragonNext?.type) this.objectives.observeNextDragon(vision.dragonNext.type, gameTime);
     this.applyScoreboard(players, vision, gameTime, mode);
     this.applySpellVision(players, vision, gameTime, mode);
+    this.applyUltimateVision(players, vision, gameTime, mode);
   }
 
   // Conecta el evento existente con los marcos ya diseñados. La elegibilidad

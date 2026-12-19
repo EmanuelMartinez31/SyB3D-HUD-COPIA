@@ -43,7 +43,8 @@ function championKey(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-function readGoldSeries(gameId, gameDuration) {
+function readGoldSeries(gameId, gameDuration, { strict = false } = {}) {
+  if (strict && !gameId) return null;
   const seguro = String(gameId || '')
     .replace(/[^a-zA-Z0-9_-]/g, '_')
     .slice(0, 80);
@@ -55,6 +56,7 @@ function readGoldSeries(gameId, gameDuration) {
       const serie = JSON.parse(fs.readFileSync(ruta, 'utf8'));
       if (!Array.isArray(serie?.times) || serie.times.length < 2) continue;
       const mismoJuego = !gameId || !serie.gameId || String(serie.gameId) === String(gameId);
+      if (strict && (!serie.gameId || String(serie.gameId) !== String(gameId))) continue;
       // Sin GameId coincidente se acepta si la duración encaja: es la partida
       // que se acaba de jugar y el operador no siempre tiene el mismo id.
       const duracionParecida =

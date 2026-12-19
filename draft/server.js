@@ -521,12 +521,12 @@ function notifySeriesControl(reason) {
   });
 }
 
-const PRESET_FIELDS = ['tournament', 'blue', 'red', 'blueShort', 'redShort', 'blueLogo', 'redLogo', 'sponsorIzquierda', 'sponsorIzquierda2', 'sponsorDerecha', 'sponsorDerecha2', 'sponsorIzquierda3', 'sponsorDerecha3'];
+const PRESET_FIELDS = ['tournament', 'logo', 'blue', 'red', 'blueShort', 'redShort', 'blueLogo', 'redLogo', 'sponsorIzquierda', 'sponsorIzquierda2', 'sponsorDerecha', 'sponsorDerecha2', 'sponsorIzquierda3', 'sponsorDerecha3'];
 function normalizePresetData(source) {
   const input = source && typeof source === 'object' ? source : {};
   const data = {};
   PRESET_FIELDS.forEach(field => {
-    const limit = field.endsWith('Short') ? 5 : (field.endsWith('Logo') || field.startsWith('sponsor')) ? 2048 : 120;
+    const limit = field.endsWith('Short') ? 5 : (field === 'logo' || field.endsWith('Logo') || field.startsWith('sponsor')) ? 2048 : 120;
     data[field] = String(input[field] || '').trim().slice(0, limit);
     if (field.endsWith('Short')) data[field] = data[field].toUpperCase();
   });

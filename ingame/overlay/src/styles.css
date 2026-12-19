@@ -1848,3 +1848,16 @@ body[data-modo="2v2"] .team-blue .player-row.no-runes{
   grid-template-columns:94px minmax(48px,1fr) minmax(0,max-content) 46px 0px 26px;
 }
 body[data-modo="2v2"] .player-info{max-width:132px}
+
+/* Teamfights 5v5: progreso real de R copiado del indicador nativo. */
+.fight-spell.native-ultimate-progress{border-radius:50%;border-color:transparent}
+.fight-spell.native-ultimate-progress img{filter:none;object-fit:contain;border-radius:50%}
+.fight-spell.native-ultimate-progress::after{display:none}
+
+/* R circular legible: mismo ancho de ficha; D/F conservan sus 25 px. */
+.fight-spells{display:grid;grid-template-columns:25px 25px 30px;gap:2px;align-items:center;width:84px;min-height:30px}
+.fight-spells .fight-spell.is-ult{width:30px;height:30px;border-radius:50%;border:1px solid rgb(var(--accent-rgb) / 65%)}
+.fight-spell.native-ultimate-progress{background:transparent}
+.fight-spell.native-ultimate-progress img{
+  object-fit:cover;transform:scale(1.17);transform-origin:center;image-rendering:auto;
+}

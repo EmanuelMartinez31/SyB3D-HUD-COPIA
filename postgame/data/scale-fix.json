@@ -21,11 +21,12 @@
     "renekton": 0.9,
     "nocturne": 0.55,
     "alistar": 0.9,
-    "gwen": 0.9,
+    "gwen": 0.85,
     "ornn": 0.85,
     "qiyana": 0.85,
     "leesin": 0.85,
-    "ekko": 0.9
+    "ekko": 0.9,
+    "braum": 0.8
   },
-  "updatedAt": "2026-12-02T23:50:21.538Z"
+  "updatedAt": "2026-12-05T23:48:36.850Z"
 }

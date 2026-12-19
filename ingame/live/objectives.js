@@ -27,15 +27,12 @@ function validTime(value, fallback) {
   return finite(value) !== null ? value : fallback;
 }
 
-// Cota superior de muertes posibles en la Grieta estándar. Los cuatro primeros
-// dragones pueden salir a 05/10/15/20; el primer Elder no puede morir antes de
-// 30:00 (20:00 + 6 min). Es una cota, no una afirmación de que esas muertes
-// hayan ocurrido.
+// Cota conservadora: primer dragón a 5:00 y al menos cinco minutos entre
+// muertes. Cuatro dragones TOTALES no implican alma (pueden ir 2–2).
+// El primer Elder puede aparecer desde 26:00: cuatro elementales + seis min.
 function maximumDragonKillsAt(gameTime) {
   if (finite(gameTime) === null) return null;
-  if (gameTime < 300) return 0;
-  if (gameTime < 1800) return Math.min(4, 1 + Math.floor((gameTime - 300) / 300));
-  return 5 + Math.floor((gameTime - 1800) / 360);
+  return gameTime < 300 ? 0 : 1 + Math.floor((gameTime - 300) / 300);
 }
 
 class ObjectiveTracker {
@@ -187,7 +184,8 @@ class ObjectiveTracker {
           this.dragon.nextSpawnAt += delta;
           if (this.notices.dragon) this.notices.dragon.gameTime = at;
         } else if (kind === 'baron') {
-          this.baron.lastKilledAt = at;
+          this.baron.unattributedAt = at;
+      this.baron.lastKilledAt = at;
           this.baron.nextSpawnAt += delta;
           if (this.notices.baron) this.notices.baron.gameTime = at;
         } else if (kind === 'riftHerald') {
@@ -264,7 +262,7 @@ class ObjectiveTracker {
     const total = this.scores[1].dragon + this.scores[2].dragon;
     // El mapa solo revela el elemento de la transformación: tercer dragón y
     // posterior pelea por el alma. No predice el primero/segundo ni al Elder.
-    if (total < 2 || total >= 4) return false;
+    if (total < 2 || this.scores[1].dragon >= 4 || this.scores[2].dragon >= 4) return false;
     // Una lectura del icono nativo o del propio monstruo es evidencia directa
     // de ESTA partida. El terreno no la pisa en el siguiente fotograma.
     if (['native-minimap-respawn', 'spawn-event'].includes(this.dragon.nextTypeSource)) return false;
@@ -283,9 +281,16 @@ class ObjectiveTracker {
     const initialWait = gameTime + 0.05 < this.rules.dragon.initialSpawnAt;
     if (!this.dragon.waiting && !initialWait) return false;
     const total = this.scores[1].dragon + this.scores[2].dragon;
-    if (type === 'Elder' && (gameTime < 1800 || total < 4)) return false;
-    if (total >= 4 && type !== 'Elder') {
+    if (type === 'Elder' && (gameTime < 1560)) return false;
+    if ((this.scores[1].dragon >= 4 || this.scores[2].dragon >= 4) && type !== 'Elder') {
       this.warn('elemental-next-dragon-after-soul-rejected', { received: type, total, gameTime });
+      return false;
+    }
+    if (this.dragon.nextTypeConflict) return false;
+    if (this.dragon.nextTypeSource === 'native-minimap-respawn' && this.dragon.nextType && this.dragon.nextType !== type) {
+      this.warn('dragon-next-visual-conflict', { previous: this.dragon.nextType, received: type });
+      this.dragon.nextType = null;
+      this.dragon.nextTypeConflict = true;
       return false;
     }
     if (this.dragon.nextType && this.dragon.nextType !== type) {
@@ -309,22 +314,35 @@ class ObjectiveTracker {
     return true;
   }
 
-  observeDragonSpawn(dragonType, gameTime) {
+  observeDragonSpawn(dragonType, gameTime, source = 'live-client') {
     const type = normalizeDragonType(dragonType);
     if (finite(gameTime) === null || gameTime + 1 < this.rules.dragon.initialSpawnAt) return false;
     const total = this.scores[1].dragon + this.scores[2].dragon;
-    if (type === 'Elder' && (gameTime < 1800 || total < 4)) {
+    if (type === 'Elder' && (gameTime < 1560)) {
       this.warn('elder-spawn-before-soul-or-calendar-rejected', { gameTime, total });
       return false;
     }
     if (this.dragon.lastKilledAt !== null && gameTime <= this.dragon.lastKilledAt + 1) return false;
+    // Un icono retenido por captura no puede resucitar al monstruo durante
+    // la espera confirmada por una muerte (incluye el Ancestral).
+    if (this.dragon.waiting && gameTime < this.dragon.nextSpawnAt) return false;
     // Un spawn sin DragonType sí prueba presencia; el elemento puede quedar
     // desconocido sin impedir el rótulo VIVO ni inventar un icono elemental.
     this.dragon.presentConfirmed = true;
+    if (source === 'vision' && this.dragon.typeConflict) return false;
+    if (source === 'vision' && type && this.dragon.activeType && type !== this.dragon.activeType) {
+      if (this.dragon.nextTypeSource === 'spawn-event') return false;
+      this.warn('dragon-visual-type-conflict', { previous: this.dragon.activeType, received: type });
+      this.dragon.activeType = null;
+      this.dragon.nextType = null;
+      this.dragon.typeConflict = true;
+      return false;
+    }
+    if (source !== 'vision') this.dragon.typeConflict = false;
     if (type) {
       this.dragon.activeType = type;
       this.dragon.nextType = type;
-      this.dragon.nextTypeSource = 'spawn-event';
+      this.dragon.nextTypeSource = source === 'vision' ? 'native-minimap-alive' : 'spawn-event';
     }
     this.dragon.waiting = false;
     this.dragon.confirmedAt = gameTime;
@@ -373,7 +391,7 @@ class ObjectiveTracker {
       this.warn('dragon-kill-outside-calendar-rejected', { team, at: when, dragonType: type });
       return false;
     }
-    if (type === 'Elder' && (when < 1800 || total < 4)) {
+    if (type === 'Elder' && (when < 1560)) {
       this.warn('elder-before-soul-or-calendar-rejected', { team, at: when, total });
       return false;
     }
@@ -390,6 +408,8 @@ class ObjectiveTracker {
     score.dragon += 1;
     score.dragonTypes.push(type);
     score.dragonType = type || score.dragonType;
+    this.dragon.typeConflict = false;
+    this.dragon.nextTypeConflict = false;
     this.dragon.lastKilledAt = when;
     this.dragon.lastKilledType = type;
     this.dragon.waiting = true;
@@ -424,9 +444,10 @@ class ObjectiveTracker {
     }
     const total = this.scores[1].dragon + this.scores[2].dragon;
     const types = entries.map(entry => normalizeDragonType(entry?.type));
-    // Un Elder ocupa una muerte posterior al alma. No se admite como sustituto
-    // de Ocean ni de cualquier otro elemental en las cuatro primeras casillas.
-    if (types.some((type, index) => type === 'Elder' && (index < 4 || finite(gameTime) !== null && gameTime < 1800 || total < 5))) {
+    // El Elder puede ser el primer dragón del equipo que perdió el alma.
+    // La posición en SU historial no lo invalida; los conflictos de tipos
+    // ya confirmados se rechazan abajo, sin sustituir un Ocean por Elder.
+    if (types.some(type => type === 'Elder' && (finite(gameTime) !== null && gameTime < 1560))) {
       this.warn('dragon-history-elder-outside-calendar-rejected', { team, gameTime, total });
       return false;
     }
@@ -463,10 +484,27 @@ class ObjectiveTracker {
   }
 
   recordBaronKill({ team, at, id, source = 'event' }) {
-    if (!validTeam(team)) return false;
+    // El evento prueba la muerte aunque el nombre del ejecutor no se resuelva.
+    // No adjudicar marcador, aviso de equipo ni buff sin conocer el equipo.
+    if (!validTeam(team)) {
+      if (source !== 'live-client' || finite(at) === null || at < this.rules.baron.initialSpawnAt) return false;
+      const key = this.eventKey(source, id ?? `baron-unattributed:${at}`);
+      if (this.alreadySeen(key)) return false;
+      this.baron.unattributedAt = at;
+      this.baron.lastKilledAt = at;
+      this.baron.nextSpawnAt = at + this.rules.baron.respawn;
+      this.baron.waiting = true;
+      this.warn('baron-death-team-unresolved', { at });
+      return true;
+    }
     const key = this.eventKey(source, id ?? `${team}:${at}:${this.scores[team].baron + 1}`);
     if (this.alreadySeen(key)) return false;
-    const when = validTime(at, this.previousGameTime ?? 0);
+    const receivedAt = validTime(at, this.previousGameTime ?? 0);
+    const pendingAt = this.baron.unattributedAt;
+    const when = source === 'counter' && finite(pendingAt) !== null
+      && receivedAt >= pendingAt && receivedAt < pendingAt + this.rules.baron.respawn
+      ? pendingAt : receivedAt;
+    this.baron.unattributedAt = null;
     if (this.duplicateKill('baron', team, when, source)) return false;
     this.rememberKill('baron', team, when, source);
     this.scores[team].baron += 1;
@@ -596,6 +634,9 @@ class ObjectiveTracker {
       this.dragon.nextType = this.scores[1].dragon >= 4 || this.scores[2].dragon >= 4 ? 'Elder' : null;
       this.dragon.nextTypeSource = 'calendar';
     } else if (kind === 'baron') {
+      if (missing === 1 && finite(this.baron.unattributedAt) !== null) {
+        return this.recordBaronKill({ team, at: gameTime, id: `counter-unattributed:${team}:${value}`, source: 'counter' });
+      }
       score.baron = value;
       this.baron.waiting = false;
       this.baron.nextSpawnAt = this.rules.baron.initialSpawnAt;
@@ -753,7 +794,7 @@ class ObjectiveTracker {
     const now = this.paused ? this.previousGameTime : finite(gameTime);
     const camps = [];
     const addCamp = (kind, spawnAt, extra = {}) => {
-      if (now === null || finite(spawnAt) === null || spawnAt > now + 0.05) {
+      if (now === null || finite(spawnAt) === null || spawnAt > now) {
         camps.push({
           id: `schedule-${kind}`,
           name: kind,

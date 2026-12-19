@@ -16,6 +16,7 @@ function eog({ gameId = 'LA1-123456', blueWin = true, redWin = false, playerWins
     teamId,
     isWinningTeam: win,
     players: roles.map((teamPosition, index) => ({
+      gameName: `Jugador${offset + index}`,
       championName: `Campeon${offset + index}`,
       championId: offset + index,
       teamPosition,
@@ -59,7 +60,12 @@ test('Live solicita EOG sin fingir gameId; guarda una vez y emite el ganador con
     injectedChampionMap: new Map(),
     injectedLocalJson: async url => {
       if (url.endsWith('/series-state')) return { info: null, score: null, sideTeams: null };
-      if (url.endsWith('/ingame')) return { meta: { gameId: null } };
+      if (url.endsWith('/ingame')) return {
+        meta: { gameId: null, observationId: 'observacion-live-7', gameTime: 1800 },
+        players: eog().teams.flatMap((team, t) => team.players.map(p => ({
+          team: t + 1, player: p.gameName, champion: p.championName
+        })))
+      };
       throw new Error(`URL local inesperada ${url}`);
     },
     injectedLcuGet: async (lock, apiPath) => {

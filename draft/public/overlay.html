@@ -77,6 +77,7 @@
   }
 
   .ban-boxes { display: flex; gap: 8px; }
+  #blueBans { flex-direction: row-reverse; }
   .bbox {
     width: 78px; height: 78px; border-radius: 10px;
     background: rgba(5,8,15,.7);
@@ -284,6 +285,8 @@ function aplicarTemaHUD(tema) {
   });
   if (!cambiado.length) return;
   calcularDerivados();
+  // Repintar todas las texturas, incluso ADC cuyo icono pudo cargar antes.
+  laneLabels.forEach(drawLaneLabel);
   const raiz = document.documentElement.style;
   raiz.setProperty('--hud-azul', TEMA_HUD.azul);
   raiz.setProperty('--hud-azul-claro', TEMA_HUD.azulClaro);
