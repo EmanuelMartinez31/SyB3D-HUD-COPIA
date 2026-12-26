@@ -266,9 +266,19 @@ class ObjectiveTracker {
     // Una lectura del icono nativo o del propio monstruo es evidencia directa
     // de ESTA partida. El terreno no la pisa en el siguiente fotograma.
     if (['native-minimap-respawn', 'spawn-event'].includes(this.dragon.nextTypeSource)) return false;
+    this.dragon.terrainType = type;
     this.dragon.nextType = type;
     this.dragon.nextTypeSource = 'map-terrain';
     return true;
+  }
+
+  confirmVisualRecovery(key, type, gameTime) {
+    if (!type) return false;
+    const previous = this.dragon[key];
+    const count = previous?.type === type && gameTime >= previous.at && gameTime - previous.at <= 5
+      ? previous.count + (gameTime > previous.at ? 1 : 0) : 1;
+    this.dragon[key] = { type, count, at: gameTime };
+    return count >= 3;
   }
 
   observeNextDragon(dragonType, gameTime) {
@@ -286,7 +296,10 @@ class ObjectiveTracker {
       this.warn('elemental-next-dragon-after-soul-rejected', { received: type, total, gameTime });
       return false;
     }
-    if (this.dragon.nextTypeConflict) return false;
+    if (this.dragon.nextTypeConflict) {
+      if (!this.confirmVisualRecovery('nextRecovery', type, gameTime)) return false;
+      this.dragon.nextTypeConflict = false;
+    }
     if (this.dragon.nextTypeSource === 'native-minimap-respawn' && this.dragon.nextType && this.dragon.nextType !== type) {
       this.warn('dragon-next-visual-conflict', { previous: this.dragon.nextType, received: type });
       this.dragon.nextType = null;
@@ -329,7 +342,10 @@ class ObjectiveTracker {
     // Un spawn sin DragonType sí prueba presencia; el elemento puede quedar
     // desconocido sin impedir el rótulo VIVO ni inventar un icono elemental.
     this.dragon.presentConfirmed = true;
-    if (source === 'vision' && this.dragon.typeConflict) return false;
+    if (source === 'vision' && this.dragon.typeConflict) {
+      if (!this.confirmVisualRecovery('aliveRecovery', type, gameTime)) return false;
+      this.dragon.typeConflict = false;
+    }
     if (source === 'vision' && type && this.dragon.activeType && type !== this.dragon.activeType) {
       if (this.dragon.nextTypeSource === 'spawn-event') return false;
       this.warn('dragon-visual-type-conflict', { previous: this.dragon.activeType, received: type });
@@ -376,7 +392,13 @@ class ObjectiveTracker {
   recordDragonKill({ team, at, dragonType = null, id, source = 'event' }) {
     if (!validTeam(team)) return false;
     const when = validTime(at, this.previousGameTime ?? 0);
-    const type = normalizeDragonType(dragonType) || this.dragon.activeType;
+    // nextType pertenece al ciclo actual: se borra tras cada muerte. Haber
+    // leído el elemento durante la espera no exige verlo de nuevo bajo campeones.
+    const totalBefore = this.scores[1].dragon + this.scores[2].dragon;
+    const beforeSoul = this.scores[1].dragon < 4 && this.scores[2].dragon < 4;
+    const terrain = totalBefore >= 2 && beforeSoul ? this.dragon.terrainType : null;
+    const next = !this.dragon.nextTypeConflict ? this.dragon.nextType : null;
+    const type = normalizeDragonType(dragonType) || this.dragon.activeType || terrain || next;
     // Reconciliar la misma muerte antes de validar una hipotética muerte nueva:
     // si no, la cota temporal rechaza el detalle y deja el icono equivocado.
     const duplicate = this.duplicateKill('dragon', team, when, source);
@@ -410,6 +432,8 @@ class ObjectiveTracker {
     score.dragonType = type || score.dragonType;
     this.dragon.typeConflict = false;
     this.dragon.nextTypeConflict = false;
+    delete this.dragon.aliveRecovery;
+    delete this.dragon.nextRecovery;
     this.dragon.lastKilledAt = when;
     this.dragon.lastKilledType = type;
     this.dragon.waiting = true;

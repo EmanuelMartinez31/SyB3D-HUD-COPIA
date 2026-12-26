@@ -305,7 +305,7 @@ body[data-modo="5v5"] .team-blue .player-row{grid-template-columns:174px 52px 20
 .sponsor{position:absolute;z-index:19;left:0;bottom:0;width:300px;height:120px;background:#000}
 
 .voidgrub-alert{
-  position:absolute;z-index:30;left:10px;top:156px;width:165px;height:163px;overflow:hidden;pointer-events:none;
+  position:absolute;z-index:30;left:134px;top:10px;width:165px;height:163px;overflow:hidden;pointer-events:none;
   background:linear-gradient(135deg,oklch(0.24 0.045 295 / 0.96),oklch(0.16 0.025 285 / 0.88));
   border:1px solid oklch(0.70 0.10 295 / 0.72);
   clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%);
@@ -319,11 +319,11 @@ body[data-modo="5v5"] .team-blue .player-row{grid-template-columns:174px 52px 20
 .voidgrub-caption span{color:var(--p-paper-300);font:600 8px/1 var(--font-number);letter-spacing:.08em}
 .voidgrub-alert.is-entering{animation:voidgrub-enter 560ms cubic-bezier(.18,.82,.24,1) both}
 .voidgrub-alert.is-leaving{animation:voidgrub-leave 420ms cubic-bezier(.65,0,.85,.3) both}
-@keyframes voidgrub-enter{from{opacity:0;transform:translateX(-104%)}to{opacity:1;transform:translateX(0)}}
-@keyframes voidgrub-leave{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-104%)}}
+@keyframes voidgrub-enter{from{opacity:0;transform:translateY(-110%)}to{opacity:1;transform:translateY(0)}}
+@keyframes voidgrub-leave{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-110%)}}
 
 .baron-alert{
-  position:absolute;z-index:30;left:10px;top:156px;width:200px;height:163px;overflow:hidden;pointer-events:none;
+  position:absolute;z-index:30;left:134px;top:10px;width:200px;height:163px;overflow:hidden;pointer-events:none;
   background:linear-gradient(135deg,oklch(0.25 0.070 305 / 0.96),oklch(0.16 0.030 285 / 0.88));
   border:1px solid oklch(0.72 0.13 305 / 0.74);
   clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%);
@@ -337,11 +337,11 @@ body[data-modo="5v5"] .team-blue .player-row{grid-template-columns:174px 52px 20
 .baron-caption span{color:var(--p-paper-300);font:600 8px/1 var(--font-number);letter-spacing:.08em;white-space:nowrap}
 .baron-alert.is-entering{animation:baron-enter 560ms cubic-bezier(.18,.82,.24,1) both}
 .baron-alert.is-leaving{animation:baron-leave 420ms cubic-bezier(.65,0,.85,.3) both}
-@keyframes baron-enter{from{opacity:0;transform:translateX(-104%)}to{opacity:1;transform:translateX(0)}}
-@keyframes baron-leave{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-104%)}}
+@keyframes baron-enter{from{opacity:0;transform:translateY(-110%)}to{opacity:1;transform:translateY(0)}}
+@keyframes baron-leave{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-110%)}}
 
 .herald-alert{
-  position:absolute;z-index:30;left:10px;top:156px;width:200px;height:163px;overflow:hidden;pointer-events:none;
+  position:absolute;z-index:30;left:134px;top:10px;width:200px;height:163px;overflow:hidden;pointer-events:none;
   background:linear-gradient(135deg,oklch(0.25 0.065 295 / 0.96),oklch(0.16 0.030 285 / 0.88));
   border:1px solid oklch(0.74 0.12 295 / 0.74);
   clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%);
@@ -355,11 +355,11 @@ body[data-modo="5v5"] .team-blue .player-row{grid-template-columns:174px 52px 20
 .herald-caption span{color:var(--p-paper-300);font:600 8px/1 var(--font-number);letter-spacing:.08em;white-space:nowrap}
 .herald-alert.is-entering{animation:herald-enter 560ms cubic-bezier(.18,.82,.24,1) both}
 .herald-alert.is-leaving{animation:herald-leave 420ms cubic-bezier(.65,0,.85,.3) both}
-@keyframes herald-enter{from{opacity:0;transform:translateX(-104%)}to{opacity:1;transform:translateX(0)}}
-@keyframes herald-leave{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-104%)}}
+@keyframes herald-enter{from{opacity:0;transform:translateY(-110%)}to{opacity:1;transform:translateY(0)}}
+@keyframes herald-leave{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-110%)}}
 
 .dragon-alert{
-  position:absolute;z-index:30;right:10px;top:156px;width:200px;height:163px;overflow:hidden;pointer-events:none;
+  position:absolute;z-index:30;right:134px;top:10px;width:200px;height:163px;overflow:hidden;pointer-events:none;
   background:linear-gradient(225deg,oklch(0.25 0.045 245 / 0.96),oklch(0.16 0.025 285 / 0.88));
   border:1px solid rgb(var(--p-blue-300-rgb) / 72%);
   clip-path:polygon(11px 0,100% 0,100% 100%,0 100%,0 11px);
@@ -373,8 +373,8 @@ body[data-modo="5v5"] .team-blue .player-row{grid-template-columns:174px 52px 20
 .dragon-caption span{color:var(--p-paper-300);font:600 8px/1 var(--font-number);letter-spacing:.08em;white-space:nowrap}
 .dragon-alert.is-entering{animation:dragon-enter 560ms cubic-bezier(.18,.82,.24,1) both}
 .dragon-alert.is-leaving{animation:dragon-leave 420ms cubic-bezier(.65,0,.85,.3) both}
-@keyframes dragon-enter{from{opacity:0;transform:translateX(104%)}to{opacity:1;transform:translateX(0)}}
-@keyframes dragon-leave{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(104%)}}
+@keyframes dragon-enter{from{opacity:0;transform:translateY(-110%)}to{opacity:1;transform:translateY(0)}}
+@keyframes dragon-leave{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-110%)}}
 
 .voidgrub-alert[data-team="blue"],.baron-alert[data-team="blue"],.herald-alert[data-team="blue"],.dragon-alert[data-team="blue"]{--alert-team-color:var(--p-blue-300);--alert-team-bg:rgb(var(--team-blue-rgb) / 16%)}
 .voidgrub-alert[data-team="red"],.baron-alert[data-team="red"],.herald-alert[data-team="red"],.dragon-alert[data-team="red"]{--alert-team-color:var(--p-red-300);--alert-team-bg:rgb(var(--team-red-rgb) / 16%)}
@@ -1861,3 +1861,7 @@ body[data-modo="2v2"] .player-info{max-width:132px}
 .fight-spell.native-ultimate-progress img{
   object-fit:cover;transform:scale(1.17);transform-origin:center;image-rendering:auto;
 }
+
+/* Recompensa nativa: se oculta sin lectura confirmada y al morir. */
+.player-bounty{color:var(--accent);font:700 10px/1 var(--font-number);white-space:nowrap;text-align:center}
+.player-stats:has(.player-bounty:not([hidden])){gap:2px}

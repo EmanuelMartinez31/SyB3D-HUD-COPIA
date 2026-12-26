@@ -1,3 +1,4 @@
+import { CombatAnnouncements } from './combat-announcements.js';
 import { evaluate2v2 } from './rules-2v2.js';
 import { recursoDe, nombreDeRecurso, SIN_RECURSO } from './recursos.js';
 
@@ -1626,11 +1627,15 @@ function createPlayerRow(player) {
 
   const kda = document.createElement('span');
   kda.className = 'kda';
+  const bounty = document.createElement('span');
+  bounty.className = 'player-bounty';
+  bounty.hidden = true;
+  bounty.title = 'Recompensa por matar a este campeón · marcador nativo';
   const cs = document.createElement('span');
   cs.className = 'cs';
   const stats = document.createElement('div');
   stats.className = 'player-stats';
-  stats.append(cs, kda);
+  stats.append(cs, bounty, kda);
 
   const items = document.createElement('div');
   items.className = 'items';
@@ -1656,7 +1661,7 @@ function createPlayerRow(player) {
   return {
     row, championWrap, spellD, spellF, cooldownD, cooldownF, primaryRune, secondaryRune,
     champion, championFallback, level, respawn, name, championName, healthBar, healthFill,
-    resourceBar, resourceFill, xpBar, xpFill, kda, cs, itemSlots,
+    resourceBar, resourceFill, xpBar, xpFill, kda, cs, bounty, itemSlots,
     quest, questIcon, questLetter, questCount, questFill, questCheck
   };
 }
@@ -1909,6 +1914,12 @@ function updatePlayerRow(refs, player) {
   const deaths = finite(player.kda?.deaths) ? player.kda.deaths : '—';
   const assists = finite(player.kda?.assists) ? player.kda.assists : '—';
   setText(refs.kda, `${kills}/${deaths}/${assists}`);
+  const bounty = player.gold?.givenOnDeath;
+  const showBounty = player.alive === true && finite(bounty) && bounty > 0;
+  if (refs.bounty) {
+    refs.bounty.hidden = !showBounty;
+    setText(refs.bounty, showBounty ? `💰${bounty}` : '');
+  }
   setText(refs.cs, finite(player.cs?.total)
     ? `${modoActual !== '2v2' && player.cs?.exact === false ? '≈' : ''}${player.cs.total}`
     : '—');
@@ -3007,30 +3018,34 @@ function ocultarMultikill() {
   setTimeout(() => { if (!multikill.visible) elemento.hidden = true; }, 340);
 }
 
-function renderMultikill(state, catalog) {
-  const cadena = state?.killFeed?.cadena || null;
-  const nivel = finite(cadena?.nivel) ? cadena.nivel : 0;
-  if (nivel < 3 || !cadena?.id) {
-    multikill.id = null;
-    clearTimeout(multikill.mostrar);
-    if (multikill.visible) ocultarMultikill();
-    return;
-  }
-  if (cadena.id === multikill.id) return;   // misma cadena: no se toca
-  multikill.id = cadena.id;
-  pintarMultikill(cadena, catalog);
-
-  clearTimeout(multikill.mostrar);
-  clearTimeout(multikill.ocultar);
-  if (multikill.visible) {
-    // Ya estaba en pantalla: se actualiza en el sitio y se le reinician los 4 s.
-    multikill.ocultar = setTimeout(ocultarMultikill, MULTIKILL_VISIBLE_MS);
-    return;
-  }
-  multikill.mostrar = setTimeout(() => {
+// EXTERMINIO comparte el cartel, nunca un segundo elemento superpuesto.
+const combatAnnouncements = new CombatAnnouncements({
+  show(item) {
+    if (item.type === 'multi') {
+      pintarMultikill(item.data, item.catalog);
+    } else {
+      const element = byId('multikill');
+      if (!element) return;
+      element.dataset.nivel = '3';
+      setText(byId('multikill-title'), 'EXTERMINIO');
+      const champion = item.data.acer?.champion;
+      const side = item.data.team === 1 ? 'blue' : item.data.team === 2 ? 'red' : null;
+      const url = champion && item.catalog ? item.catalog.championUrl(champion) : side ? item.info?.[`${side}Logo`] : null;
+      const icon = byId('multikill-icon');
+      setImage(icon, url || null, 'Exterminio', null, '');
+      // Sin ejecutor/logo confirmado no reutilizar el retrato de la multikill.
+      if (icon?.parentElement) icon.parentElement.hidden = !url;
+    }
+    if (item.type === 'multi') {
+      const icon = byId('multikill-icon');
+      if (icon?.parentElement) icon.parentElement.hidden = false;
+    }
     mostrarMultikill();
-    multikill.ocultar = setTimeout(ocultarMultikill, MULTIKILL_VISIBLE_MS);
-  }, MULTIKILL_ESPERA_MS);
+  },
+  hide() { ocultarMultikill(); }
+});
+function renderMultikill(state, catalog) {
+  combatAnnouncements.update(state, catalog);
 }
 
 /* ------------------------------------------------------------------

@@ -1,4 +1,5 @@
 'use strict';
+const { BountyTracker } = require('./bounties');
 
 const { ObjectiveTracker } = require('./objectives');
 const { LiveEventTracker } = require('./events');
@@ -220,6 +221,7 @@ class LiveStateBuilder {
     this.observationId = 'observacion-live-1';
     this.rosterSignature = '';
     this.goldHistory = new Map();
+    this.bountyTracker = new BountyTracker();
     this.duoCsHistory = new Map();
     this.championIdentities = new Map();
     this.spellVisionHistory = new Map();
@@ -239,6 +241,7 @@ class LiveStateBuilder {
     this.observationId = `observacion-live-${this.sessionCounter}`;
     this.previousGameTime = null;
     this.goldHistory.clear();
+    this.bountyTracker.reset();
     this.duoCsHistory.clear();
     this.championIdentities.clear();
     this.spellVisionHistory.clear();
@@ -490,15 +493,15 @@ class LiveStateBuilder {
     const kind = gameTime >= 1200 ? 'baron' : 'riftHerald';
     const previous = this.visionPitCounters[team];
     const initialHistory = !previous;
-    if (previous && value < previous.value) {
-      this.visionPitCounters[team] = { kind, value };
-      return;
-    }
-    this.visionPitCounters[team] = { kind, value };
-    // El contador del pozo es acumulado. Tras las 14:00, el Heraldo conocido
-    // sigue incluido: no se vuelve a contar como Barón al cambiar de fase.
+    // Hay HUDs que conservan Heraldo+Barón y otros reinician el contador al
+    // cambiar el icono. Una caída observada en fase Barón acredita el reinicio;
+    // no seguir restando el Heraldo a cada Barón posterior.
+    let resetForBaron = previous?.resetForBaron === true;
+    if (kind === 'baron' && previous?.kind === 'riftHerald' && value < previous.value) resetForBaron = true;
+    this.visionPitCounters[team] = { kind, value, resetForBaron };
+    if (previous && value < previous.value) return;
     const heralds = this.objectives.scores[team].riftHerald;
-    const target = kind === 'baron' ? Math.max(0, value - heralds) : value;
+    const target = kind === 'baron' && !resetForBaron ? Math.max(0, value - heralds) : value;
     this.objectives.reconcileCounter(kind, team, target, gameTime, { initialHistory });
   }
 
@@ -639,6 +642,7 @@ class LiveStateBuilder {
       if (age === null || age < 0 || age > 5) this.teamGoldDisplay[team] = null;
     }
     this.applyVision(players, vision, gameTime, mode);
+    this.bountyTracker.apply(players, vision, gameTime);
     if (mode === '2v2' && !vision) this.applyScoreboard(players, null, gameTime, mode);
     this.objectives.updateTime(gameTime, vision?.combat || {});
 

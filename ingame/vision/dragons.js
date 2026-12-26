@@ -88,19 +88,34 @@ function acceptedNativeDragon(score) {
 function scoreNativeDragonIcon(bmp, referenceX, referenceY, templates = loadNativeDragonTemplates()) {
   const geo = geometry(bmp.width, bmp.height);
   const perType = [];
+  // Misma máscara para TODOS los elementos. Antes cada candidato puntuaba
+  // solo sus píxeles brillantes e ignoraba el resto de la silueta observada.
+  // Eso permitía que una figura parcial ganara frente al elemento completo.
+  const commonMasks = new Map();
+  const commonMask = size => {
+    if (!commonMasks.has(size)) {
+      const union = new Set();
+      for (const candidate of Object.keys(templates.templates)) {
+        for (const at of templatePixels(candidate, size, templates)?.indexes || []) union.add(at);
+      }
+      commonMasks.set(size, [...union]);
+    }
+    return commonMasks.get(size);
+  };
   for (const type of Object.keys(templates.templates)) {
     let best = null;
     for (const referenceSize of templates.sizes) {
       const size = Math.max(8, Math.round(referenceSize * geo.scale));
       const actual = templatePixels(type, size, templates);
       if (!actual || actual.rgba.length !== size * size * 4) continue;
-      for (let dy = -4; dy <= 4; dy += 1) {
-        for (let dx = -5; dx <= 5; dx += 1) {
+      for (let dy = -(templates.searchRadius ?? 4); dy <= (templates.searchRadius ?? 4); dy += 1) {
+        for (let dx = -(templates.searchRadius ?? 5); dx <= (templates.searchRadius ?? 5); dx += 1) {
           const left = Math.round(geo.offsetX + (referenceX + dx) * geo.scale - size / 2);
           const top = Math.round((referenceY + dy) * geo.scale - size / 2);
           if (left < 0 || top < 0 || left + size > bmp.width || top + size > bmp.height) continue;
           let sum = 0;
-          for (const at of actual.indexes) {
+          const indexes = commonMask(size);
+          for (const at of indexes) {
             const pixel = at / 4;
             const x = pixel % size;
             const y = Math.floor(pixel / size);
@@ -110,7 +125,7 @@ function scoreNativeDragonIcon(bmp, referenceX, referenceY, templates = loadNati
               sum += delta * delta;
             }
           }
-          const count = actual.indexes.length * 3;
+          const count = indexes.length * 3;
           const distance = count ? Math.sqrt(sum / count) : 1;
           if (!best || distance < best.distance) best = { distance, size: referenceSize, offset: { x: dx, y: dy } };
         }
@@ -165,8 +180,10 @@ function goldenRespawnArc(bmp, referenceX, referenceY) {
   const geo = geometry(bmp.width, bmp.height);
   const cx = Math.round(geo.offsetX + referenceX * geo.scale);
   const cy = Math.round(referenceY * geo.scale);
-  const inner = 9 * geo.scale;
-  const outer = 16 * geo.scale;
+  // ROI real image-9: anillo de unos 13–16 px de diámetro. El radio
+  // anterior (9–16) buscaba fuera del símbolo y elegía terreno dorado.
+  const inner = 5 * geo.scale;
+  const outer = 9 * geo.scale;
   const radius = Math.ceil(outer);
   const sectors = Array(16).fill(0);
   let pixels = 0;
@@ -197,10 +214,11 @@ function goldenRespawnArc(bmp, referenceX, referenceY) {
 
 function findDragonRespawnRing(bmp) {
   let best = null;
+  const minimumPixels = Math.max(5, Math.round(20 * geometry(bmp.width, bmp.height).scale ** 2));
   for (let y = 986; y <= 1002; y += 2) {
     for (let x = 1811; x <= 1839; x += 2) {
       const arc = goldenRespawnArc(bmp, x, y);
-      if (arc.sectors < 4 || arc.longest < 3 || arc.pixels < 9) continue;
+      if (arc.sectors < 10 || arc.longest < 8 || arc.pixels < minimumPixels) continue;
       if (!best || arc.sectors > best.sectors || (arc.sectors === best.sectors && arc.pixels > best.pixels)) {
         best = { x, y, ...arc };
       }
@@ -210,7 +228,7 @@ function findDragonRespawnRing(bmp) {
 }
 
 function acceptedNextDragon(score) {
-  return Boolean(score && score.distance <= 0.25 && score.margin >= 0.018);
+  return Boolean(score && score.distance <= 0.28 && score.margin >= 0.02);
 }
 
 function acceptedAliveDragon(score) {
@@ -239,7 +257,9 @@ function detectAliveDragon(bmp, templates = loadNextDragonTemplates()) {
 function detectNextDragon(bmp, templates = loadNextDragonTemplates()) {
   const ring = findDragonRespawnRing(bmp);
   if (!ring) return null;
-  const score = scoreNativeDragonIcon(bmp, ring.x, ring.y - 4, templates);
+  // Centro del anillo = centro del elemento; sin el desplazamiento -4
+  // anterior ni tamaños libres que comparaban partes distintas del minimapa.
+  const score = scoreNativeDragonIcon(bmp, ring.x, ring.y, { ...templates, sizes: [16], searchRadius: 2 });
   return {
     type: acceptedNextDragon(score) ? score.type : null,
     candidateType: score.type,

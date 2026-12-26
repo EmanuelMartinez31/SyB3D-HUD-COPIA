@@ -1,5 +1,5 @@
 ULTIMA CINEMATICA
-cuando: 2026-12-14T00:27:12.686Z
+cuando: 2026-12-19T02:23:49.631Z
 mapa: - (-)
 abismo: no
 modo en el panel: 5v5
@@ -9,7 +9,7 @@ bases: no se pudieron leer
 spawn del campeon: azul no, rojo no
 secuencia usada: normal
 duracion: 25 s
-arranca en el segundo: 3.186859369277954
+arranca en el segundo: 3.092428207397461
 motivo / avisos: el panel esta en 5 vs 5: cinematica de la Grieta
 
 relevo = recorrido nuevo en dos tramos (solo 1 contra 1)

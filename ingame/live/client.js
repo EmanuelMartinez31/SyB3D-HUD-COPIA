@@ -136,15 +136,13 @@ class LiveClientService {
     try {
       const all = await this.getJson('/liveclientdata/allgamedata', 4 * 1024 * 1024);
       if (!all || !Array.isArray(all.allPlayers)) throw new Error('allgamedata no contiene allPlayers');
-      let events = all?.events || null;
-      if (!events || !Array.isArray(events.Events) || events.Events.length === 0) {
-        const separate = await this.getJson('/liveclientdata/eventdata', 2 * 1024 * 1024).catch(() => null);
-        // Algunas respuestas incluyen events.Events=[] en allgamedata aunque
-        // /eventdata ya tenga sucesos. La lista separada manda si contiene algo.
-        if (Array.isArray(separate?.Events) && (separate.Events.length > 0 || !Array.isArray(events?.Events))) {
-          events = separate;
-        }
-      }
+      // allgamedata puede contener una lista no vacía pero incompleta/atrasada.
+      // Consultar también eventdata: tener un GameStart no garantiza tener BaronKill.
+      const separate = await this.getJson('/liveclientdata/eventdata', 2 * 1024 * 1024).catch(() => null);
+      const embedded = Array.isArray(all?.events?.Events) ? all.events.Events : [];
+      const extra = Array.isArray(separate?.Events) ? separate.Events : [];
+      // El tracker deduplica por identidad del suceso, no por posición del array.
+      const events = { Events: [...embedded, ...extra] };
       await this.ingest({ allGameData: all, eventData: events, vision: this.visionForBuild(), storeVision: false });
       this.lastError = null;
       this.failures = 0;

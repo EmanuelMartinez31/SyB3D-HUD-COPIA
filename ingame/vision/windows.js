@@ -279,9 +279,18 @@ class WindowsVisionService {
     return vision;
   }
 
+  requestRefresh() {
+    // Recuperación breve tras reabrir TAB: sin solapar capturas ni resetear KDA.
+    this.refreshUntil = Date.now() + 4000;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    if (this.running && !this.inFlight) void this.tick();
+  }
+
   async tick() {
     if (!this.running || this.inFlight) return;
     this.inFlight = true;
+    const startedAt = Date.now();
     try {
       await this.capture();
       this.captures += 1;
@@ -304,7 +313,9 @@ class WindowsVisionService {
     } finally {
       this.inFlight = false;
       if (this.running) {
-        this.timer = setTimeout(() => { void this.tick(); }, this.intervalMs);
+        const cadence = Date.now() < (this.refreshUntil || 0) ? 250 : this.intervalMs;
+        const delay = Math.max(0, cadence - (Date.now() - startedAt));
+        this.timer = setTimeout(() => { void this.tick(); }, delay);
         this.timer.unref();
       }
     }

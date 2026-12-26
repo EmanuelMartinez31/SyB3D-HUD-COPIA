@@ -2560,10 +2560,12 @@ function applyTeamfightHud(visible) {
     while (autoHideInFlight) await new Promise(resolve => setTimeout(resolve, 40));
     if (generation !== teamfightHudGeneration || cinematicHudProfile === 'cinematic') return false;
     try {
-      await writeNativeHudProperties(nativeHudProperties(profile));
+      // Solo cambia el TAB; los otros paneles ya mantienen su perfil.
+      await writeNativeHudProperties({ interfaceScoreboard: !teamfightHudVisible });
       if (generation !== teamfightHudGeneration) return false;
       autoHideMode = profile;
       autoHideLastError = '';
+      if (!teamfightHudVisible) visionService.requestRefresh?.();
       return true;
     } catch (error) {
       autoHideLastError = error.message;

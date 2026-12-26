@@ -77,7 +77,7 @@ test('acepta rendicion, Ace y Fin del juego oficiales', async () => {
   assert.equal(state.killFeed.asesinatos.length, 0);
 });
 
-test('usa eventos incluidos en allgamedata sin segunda consulta', async () => {
+test('conserva eventos incluidos y consulta además eventdata aunque la lista no esté vacía', async () => {
   const all = allGameData(50);
   all.events = eventData(event({ EventID: 0, EventName: 'ChampionKill', EventTime: 40, KillerName: 'Jugador 01', VictimName: 'Jugador 06' }));
   let calls = 0;
@@ -87,7 +87,7 @@ test('usa eventos incluidos en allgamedata sin segunda consulta', async () => {
   });
   service.running = true;
   await service.tick();
-  assert.equal(calls, 1);
+  assert.equal(calls, 2);
   assert.equal(service.lastState.killFeed.asesinatos.length, 1);
 });
 

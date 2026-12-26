@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { scaledLayout } = require('./calibration');
 const { detectDragons } = require('./dragons');
+const { readBounty } = require('./bounties');
 const { detectSpellCooldowns, countSpellCells } = require('./spells');
 const { detectUltimateIndicators } = require('./ultimates');
 
@@ -306,7 +307,8 @@ function recognizeVision(buffer, options = {}) {
       const cs = recognizeRegion(bmp, layout.cs[team][row], 'score', 'cs', templates);
       if (gold) goldRows += 1;
       if (cs) csRows += 1;
-      scoreboard[side].push({ gold: gold?.text ?? null, cs: cs ? Number(cs.text) : null });
+      scoreboard[side].push({ gold: gold?.text ?? null, cs: cs ? Number(cs.text) : null,
+        bounty: options.mode === '2v2' ? null : readBounty(bmp, team, row) });
     }
   }
   if (options.mode === '2v2' && ['blue','red'].every(side => scoreboard[side].slice(0,2).every(cell => Number.isInteger(cell.cs)))) {

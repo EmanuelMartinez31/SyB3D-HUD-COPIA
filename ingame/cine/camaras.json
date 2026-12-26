@@ -151,6 +151,27 @@
       "mid": "apiculmid8e497a",
       "bot": "apiculadcffcbf2",
       "support": "apiculsupbbc061"
+    },
+    "YUGO BLACK": {
+      "top": "yugobltop7ffc23",
+      "jungle": "yugobljg0b4ed5",
+      "mid": "yugoblmid28f70f",
+      "bot": "yugobladcbb611e",
+      "support": "yugoblsupa75872"
+    },
+    "INMORTAL LOTUS": {
+      "top": "inmorttopf79122",
+      "jungle": "inmortjgf51238",
+      "mid": "inmortmidffd8a7",
+      "bot": "inmortadcbcfb02",
+      "support": "inmortsup8831f8"
+    },
+    "NEPHYX AURAL": {
+      "top": "nephyxtop481941",
+      "jungle": "nephyxjg27708b",
+      "mid": "nephyxmidb54312",
+      "bot": "nephyxadc23b832",
+      "support": "nephyxsupd88b67"
     }
   }
 }

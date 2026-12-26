@@ -1,27 +1,27 @@
 {
   "schemaVersion": 1,
   "gameId": null,
-  "captureId": "live-observacion-live-6",
-  "observationId": "observacion-live-6",
+  "captureId": "live-observacion-live-2",
+  "observationId": "observacion-live-2",
   "source": "live-client-snapshot",
   "reduced": true,
   "provisional": false,
-  "observedAt": "2026-12-14T00:51:21.175Z",
+  "observedAt": "2026-12-19T03:26:37.385Z",
   "notice": "RESUMEN REDUCIDO · SIN DAÑOS NI RESULTADO CONFIRMADO",
-  "capturedAt": "2026-12-14T00:51:21.710Z",
-  "gameDuration": 1292.3739013671875,
+  "capturedAt": "2026-12-19T03:26:38.155Z",
+  "gameDuration": 2223.887451171875,
   "gameCreation": null,
-  "gameNumber": 3,
-  "format": "BO3",
+  "gameNumber": 1,
+  "format": "BO1",
   "info": {
     "tournament": "YUGO ESPORTS",
     "logo": "/uploads/general-1796851723124.png",
-    "blue": "APICULTORES HIVE",
-    "red": "YUGO ESPORTS",
-    "blueShort": "APIH",
-    "redShort": "YUG",
-    "blueLogo": "/uploads/blue-1797119581410.jpg",
-    "redLogo": "/uploads/red-1797119578089.png",
+    "blue": "YUGO ESPORTS",
+    "red": "NEPHYX AURAL",
+    "blueShort": "YUGO",
+    "redShort": "NXA",
+    "blueLogo": "/uploads/blue-1797646246048.png",
+    "redLogo": "",
     "sponsorIzquierda": "/uploads/sponsorIzquierda-1796499774266.png",
     "sponsorIzquierda2": "/uploads/sponsorIzquierda2-1796499813828.png",
     "sponsorIzquierda3": "",
@@ -38,28 +38,28 @@
     }
   },
   "sideTeams": {
-    "blue": "APICULTORES HIVE",
-    "red": "YUGO ESPORTS"
+    "blue": "YUGO ESPORTS",
+    "red": "NEPHYX AURAL"
   },
   "winner": null,
   "teams": {
     "blue": {
       "side": "blue",
       "result": "",
-      "kills": 43,
+      "kills": 19,
       "players": [
         {
-          "player": "lollastico1",
-          "champion": "Gwen",
-          "championAlias": "Gwen",
+          "player": "Gnarty",
+          "champion": "Shen",
+          "championAlias": "Shen",
           "championId": null,
           "role": "TOP",
           "teamId": 100,
           "win": null,
           "kda": {
-            "kills": 9,
-            "deaths": 2,
-            "assists": 9
+            "kills": 1,
+            "deaths": 6,
+            "assists": 11
           },
           "cs": null,
           "gold": null,
@@ -69,345 +69,34 @@
             "taken": null
           },
           "vision": {
-            "score": 20.65087890625
+            "score": 32.051902770996094
           },
           "items": [
-            3089,
-            4645,
-            2510,
-            3020,
-            1082,
+            3084,
+            3111,
+            2504,
+            3076,
+            0,
             0,
             3340
           ],
           "spells": [],
           "runes": [],
           "runePage": null,
-          "level": 16,
+          "level": 18,
           "timeCCingOthers": null
         },
         {
-          "player": "k0yac",
-          "champion": "RekSai",
-          "championAlias": "RekSai",
+          "player": "zCark007",
+          "champion": "Vi",
+          "championAlias": "Vi",
           "championId": null,
           "role": "JUNGLE",
           "teamId": 100,
-          "win": null,
-          "kda": {
-            "kills": 12,
-            "deaths": 2,
-            "assists": 12
-          },
-          "cs": null,
-          "gold": null,
-          "damage": {
-            "champions": null,
-            "total": null,
-            "taken": null
-          },
-          "vision": {
-            "score": 18.73532485961914
-          },
-          "items": [
-            6695,
-            3748,
-            3071,
-            1036,
-            0,
-            3111,
-            3364
-          ],
-          "spells": [],
-          "runes": [],
-          "runePage": null,
-          "level": 15,
-          "timeCCingOthers": null
-        },
-        {
-          "player": "1 L i l i",
-          "champion": "Cassiopeia",
-          "championAlias": "Cassiopeia",
-          "championId": null,
-          "role": "MIDDLE",
-          "teamId": 100,
-          "win": null,
-          "kda": {
-            "kills": 7,
-            "deaths": 6,
-            "assists": 13
-          },
-          "cs": null,
-          "gold": null,
-          "damage": {
-            "champions": null,
-            "total": null,
-            "taken": null
-          },
-          "vision": {
-            "score": 25.879919052124023
-          },
-          "items": [
-            0,
-            3040,
-            3147,
-            3170,
-            3116,
-            0,
-            3363
-          ],
-          "spells": [],
-          "runes": [],
-          "runePage": null,
-          "level": 13,
-          "timeCCingOthers": null
-        },
-        {
-          "player": "Tokyo",
-          "champion": "Corki",
-          "championAlias": "Corki",
-          "championId": null,
-          "role": "BOTTOM",
-          "teamId": 100,
-          "win": null,
-          "kda": {
-            "kills": 13,
-            "deaths": 2,
-            "assists": 14
-          },
-          "cs": null,
-          "gold": null,
-          "damage": {
-            "champions": null,
-            "total": null,
-            "taken": null
-          },
-          "vision": {
-            "score": 14.555112838745117
-          },
-          "items": [
-            2031,
-            3508,
-            1055,
-            6676,
-            3031,
-            6670,
-            3363
-          ],
-          "spells": [],
-          "runes": [],
-          "runePage": null,
-          "level": 13,
-          "timeCCingOthers": null
-        },
-        {
-          "player": "Nautilus",
-          "champion": "Nautilus",
-          "championAlias": "Nautilus",
-          "championId": null,
-          "role": "UTILITY",
-          "teamId": 100,
-          "win": null,
-          "kda": {
-            "kills": 2,
-            "deaths": 5,
-            "assists": 21
-          },
-          "cs": null,
-          "gold": null,
-          "damage": {
-            "champions": null,
-            "total": null,
-            "taken": null
-          },
-          "vision": {
-            "score": 68.73431396484375
-          },
-          "items": [
-            3869,
-            3067,
-            3190,
-            1031,
-            1006,
-            3047,
-            3364
-          ],
-          "spells": [],
-          "runes": [],
-          "runePage": null,
-          "level": 11,
-          "timeCCingOthers": null
-        }
-      ]
-    },
-    "red": {
-      "side": "red",
-      "result": "",
-      "kills": 17,
-      "players": [
-        {
-          "player": "YUG Koala",
-          "champion": "Shen",
-          "championAlias": "Shen",
-          "championId": null,
-          "role": "TOP",
-          "teamId": 200,
-          "win": null,
-          "kda": {
-            "kills": 3,
-            "deaths": 8,
-            "assists": 7
-          },
-          "cs": null,
-          "gold": null,
-          "damage": {
-            "champions": null,
-            "total": null,
-            "taken": null
-          },
-          "vision": {
-            "score": 13.944015502929688
-          },
-          "items": [
-            3068,
-            1033,
-            1011,
-            3047,
-            0,
-            0,
-            3363
-          ],
-          "spells": [],
-          "runes": [],
-          "runePage": null,
-          "level": 13,
-          "timeCCingOthers": null
-        },
-        {
-          "player": "fransanz",
-          "champion": "Olaf",
-          "championAlias": "Olaf",
-          "championId": null,
-          "role": "JUNGLE",
-          "teamId": 200,
           "win": null,
           "kda": {
             "kills": 4,
-            "deaths": 10,
-            "assists": 6
-          },
-          "cs": null,
-          "gold": null,
-          "damage": {
-            "champions": null,
-            "total": null,
-            "taken": null
-          },
-          "vision": {
-            "score": 17.426788330078125
-          },
-          "items": [
-            3073,
-            6631,
-            1029,
-            0,
-            1001,
-            0,
-            3364
-          ],
-          "spells": [],
-          "runes": [],
-          "runePage": null,
-          "level": 11,
-          "timeCCingOthers": null
-        },
-        {
-          "player": "Ignis",
-          "champion": "Ahri",
-          "championAlias": "Ahri",
-          "championId": null,
-          "role": "MIDDLE",
-          "teamId": 200,
-          "win": null,
-          "kda": {
-            "kills": 7,
             "deaths": 6,
-            "assists": 5
-          },
-          "cs": null,
-          "gold": null,
-          "damage": {
-            "champions": null,
-            "total": null,
-            "taken": null
-          },
-          "vision": {
-            "score": 17.42738914489746
-          },
-          "items": [
-            1058,
-            1082,
-            2503,
-            3171,
-            4629,
-            3145,
-            3363
-          ],
-          "spells": [],
-          "runes": [],
-          "runePage": null,
-          "level": 13,
-          "timeCCingOthers": null
-        },
-        {
-          "player": "Abrilsita uwu",
-          "champion": "Yunara",
-          "championAlias": "Yunara",
-          "championId": null,
-          "role": "BOTTOM",
-          "teamId": 200,
-          "win": null,
-          "kda": {
-            "kills": 2,
-            "deaths": 10,
-            "assists": 7
-          },
-          "cs": null,
-          "gold": null,
-          "damage": {
-            "champions": null,
-            "total": null,
-            "taken": null
-          },
-          "vision": {
-            "score": 21.11159896850586
-          },
-          "items": [
-            6672,
-            1037,
-            1018,
-            1038,
-            0,
-            0,
-            3363
-          ],
-          "spells": [],
-          "runes": [],
-          "runePage": null,
-          "level": 11,
-          "timeCCingOthers": null
-        },
-        {
-          "player": "Dragon Eyes",
-          "champion": "Karma",
-          "championAlias": "Karma",
-          "championId": null,
-          "role": "UTILITY",
-          "teamId": 200,
-          "win": null,
-          "kda": {
-            "kills": 1,
-            "deaths": 9,
             "assists": 10
           },
           "cs": null,
@@ -418,21 +107,332 @@
             "taken": null
           },
           "vision": {
-            "score": 45.431583404541016
+            "score": 70.10298919677734
           },
           "items": [
+            3078,
+            3071,
+            3026,
+            2019,
+            2055,
+            3047,
+            3364
+          ],
+          "spells": [],
+          "runes": [],
+          "runePage": null,
+          "level": 15,
+          "timeCCingOthers": null
+        },
+        {
+          "player": "Nanachi",
+          "champion": "Syndra",
+          "championAlias": "Syndra",
+          "championId": null,
+          "role": "MIDDLE",
+          "teamId": 100,
+          "win": null,
+          "kda": {
+            "kills": 5,
+            "deaths": 3,
+            "assists": 8
+          },
+          "cs": null,
+          "gold": null,
+          "damage": {
+            "champions": null,
+            "total": null,
+            "taken": null
+          },
+          "vision": {
+            "score": 42.51019287109375
+          },
+          "items": [
+            4646,
+            4630,
+            3916,
+            3175,
+            6655,
+            3089,
+            3363
+          ],
+          "spells": [],
+          "runes": [],
+          "runePage": null,
+          "level": 17,
+          "timeCCingOthers": null
+        },
+        {
+          "player": "T1 Muryokusho",
+          "champion": "Zeri",
+          "championAlias": "Zeri",
+          "championId": null,
+          "role": "BOTTOM",
+          "teamId": 100,
+          "win": null,
+          "kda": {
+            "kills": 9,
+            "deaths": 2,
+            "assists": 8
+          },
+          "cs": null,
+          "gold": null,
+          "damage": {
+            "champions": null,
+            "total": null,
+            "taken": null
+          },
+          "vision": {
+            "score": 54.360599517822266
+          },
+          "items": [
+            3085,
+            3095,
+            3031,
+            3036,
+            3026,
+            1053,
+            3363
+          ],
+          "spells": [],
+          "runes": [],
+          "runePage": null,
+          "level": 16,
+          "timeCCingOthers": null
+        },
+        {
+          "player": "TT Estarossa",
+          "champion": "Braum",
+          "championAlias": "Braum",
+          "championId": null,
+          "role": "UTILITY",
+          "teamId": 100,
+          "win": null,
+          "kda": {
+            "kills": 0,
+            "deaths": 4,
+            "assists": 17
+          },
+          "cs": null,
+          "gold": null,
+          "damage": {
+            "champions": null,
+            "total": null,
+            "taken": null
+          },
+          "vision": {
+            "score": 114.70532989501953
+          },
+          "items": [
+            3111,
+            3109,
             3869,
-            6617,
+            2524,
+            3082,
+            1029,
+            3364
+          ],
+          "spells": [],
+          "runes": [],
+          "runePage": null,
+          "level": 15,
+          "timeCCingOthers": null
+        }
+      ]
+    },
+    "red": {
+      "side": "red",
+      "result": "",
+      "kills": 21,
+      "players": [
+        {
+          "player": "Mar",
+          "champion": "Mordekaiser",
+          "championAlias": "Mordekaiser",
+          "championId": null,
+          "role": "TOP",
+          "teamId": 200,
+          "win": null,
+          "kda": {
+            "kills": 7,
+            "deaths": 2,
+            "assists": 10
+          },
+          "cs": null,
+          "gold": null,
+          "damage": {
+            "champions": null,
+            "total": null,
+            "taken": null
+          },
+          "vision": {
+            "score": 53.299713134765625
+          },
+          "items": [
+            3047,
+            3116,
+            2055,
+            3157,
+            4633,
+            6653,
+            3363
+          ],
+          "spells": [],
+          "runes": [],
+          "runePage": null,
+          "level": 20,
+          "timeCCingOthers": null
+        },
+        {
+          "player": "KØThaival",
+          "champion": "Zaahen",
+          "championAlias": "Zaahen",
+          "championId": null,
+          "role": "JUNGLE",
+          "teamId": 200,
+          "win": null,
+          "kda": {
+            "kills": 1,
+            "deaths": 4,
+            "assists": 13
+          },
+          "cs": null,
+          "gold": null,
+          "damage": {
+            "champions": null,
+            "total": null,
+            "taken": null
+          },
+          "vision": {
+            "score": 72.88883972167969
+          },
+          "items": [
+            3111,
+            3078,
+            3053,
+            3133,
+            0,
+            6333,
+            3364
+          ],
+          "spells": [],
+          "runes": [],
+          "runePage": null,
+          "level": 17,
+          "timeCCingOthers": null
+        },
+        {
+          "player": "zlEEper",
+          "champion": "Ryze",
+          "championAlias": "Ryze",
+          "championId": null,
+          "role": "MIDDLE",
+          "teamId": 200,
+          "win": null,
+          "kda": {
+            "kills": 7,
+            "deaths": 3,
+            "assists": 14
+          },
+          "cs": null,
+          "gold": null,
+          "damage": {
+            "champions": null,
+            "total": null,
+            "taken": null
+          },
+          "vision": {
+            "score": 39.723995208740234
+          },
+          "items": [
+            3110,
+            1058,
+            2522,
+            3173,
+            3040,
+            6657,
+            3363
+          ],
+          "spells": [],
+          "runes": [],
+          "runePage": null,
+          "level": 18,
+          "timeCCingOthers": null
+        },
+        {
+          "player": "lovers rock",
+          "champion": "Yunara",
+          "championAlias": "Yunara",
+          "championId": null,
+          "role": "BOTTOM",
+          "teamId": 200,
+          "win": null,
+          "kda": {
+            "kills": 5,
+            "deaths": 5,
+            "assists": 8
+          },
+          "cs": null,
+          "gold": null,
+          "damage": {
+            "champions": null,
+            "total": null,
+            "taken": null
+          },
+          "vision": {
+            "score": 41.69789505004883
+          },
+          "items": [
+            3032,
+            3085,
+            3036,
+            3031,
+            1036,
+            1086,
+            3363
+          ],
+          "spells": [],
+          "runes": [],
+          "runePage": null,
+          "level": 17,
+          "timeCCingOthers": null
+        },
+        {
+          "player": "Krul",
+          "champion": "Lulu",
+          "championAlias": "Lulu",
+          "championId": null,
+          "role": "UTILITY",
+          "teamId": 200,
+          "win": null,
+          "kda": {
+            "kills": 1,
+            "deaths": 5,
+            "assists": 18
+          },
+          "cs": null,
+          "gold": null,
+          "damage": {
+            "champions": null,
+            "total": null,
+            "taken": null
+          },
+          "vision": {
+            "score": 116.52803039550781
+          },
+          "items": [
+            3870,
+            3222,
             3158,
-            3108,
-            3114,
+            3504,
+            3109,
             0,
             3364
           ],
           "spells": [],
           "runes": [],
           "runePage": null,
-          "level": 10,
+          "level": 15,
           "timeCCingOthers": null
         }
       ]

@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, execFile } = require('node:child_process');
 
 const SETTING = 'ShowFPSAndLatency';
 const BACKUP_SUFFIX = '.syb3d-backup';
@@ -210,10 +210,12 @@ function queryLeagueProcesses(options = {}) {
   try {
     const output = execute('powershell.exe', [
       '-NoProfile', '-NonInteractive', '-Command',
-      "Get-CimInstance -ClassName Win32_Process -Filter \"Name='League of Legends.exe'\" -ErrorAction SilentlyContinue | ForEach-Object { $_.Path }"
+      "Get-CimInstance -ClassName Win32_Process -Filter \"Name='League of Legends.exe'\" -ErrorAction Stop | ForEach-Object { 'SYB_GAME_RUNNING'; $_.ExecutablePath }"
     ], { encoding: 'utf8', timeout: 5000, windowsHide: true });
-    const paths = [...new Set(String(output || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean))];
-    return { running: paths.length > 0, paths, error: null };
+    const lines = String(output || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const running = lines.includes('SYB_GAME_RUNNING');
+    const paths = [...new Set(lines.filter(line => line !== 'SYB_GAME_RUNNING'))];
+    return { running: running || paths.length > 0, paths, error: null };
   } catch (error) {
     return { running: null, paths: [], error: error.message };
   }
@@ -312,11 +314,45 @@ function applyPerformanceConfiguration(options = {}) {
   };
 }
 
+let performanceGuard = null;
+function startPerformanceGuard(log = console.log, initial = {}) {
+  if (process.platform !== 'win32' || performanceGuard) return;
+  let configDir = initial.configDir || null;
+  let busy = false;
+  let lastMessage = '';
+  const inspect = () => {
+    if (busy) return;
+    busy = true;
+    // Consulta asíncrona: PowerShell nunca bloquea el bucle que sirve KDA/CS.
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      "Get-CimInstance Win32_Process -Filter \"Name='League of Legends.exe'\" -ErrorAction Stop | ForEach-Object { 'SYB_GAME_RUNNING'; $_.ExecutablePath }"
+    ], { encoding: 'utf8', timeout: 5000, windowsHide: true }, (error, output) => {
+      try {
+        if (error) return; // Desconocido no significa juego cerrado.
+        const lines = String(output).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const paths = lines.filter(s => s !== 'SYB_GAME_RUNNING');
+        const discovered = (paths.length || !configDir) ? discoverConfigDir(process.env, { processPaths: paths }) : null;
+        if (discovered) configDir = discovered;
+        if (lines.includes('SYB_GAME_RUNNING') || paths.length) return;
+        const result = applyPerformanceConfiguration({ configDir, gameRunning: false, processPaths: [] });
+        const message = result.configured ? `[FPS/MS] Preparado con juego cerrado: ${result.configDir}`
+          : `[FPS/MS] Pendiente de configuración: ${result.reason}`;
+        if (message !== lastMessage || result.changed) { log(message); lastMessage = message; }
+      } catch (error) {
+        log(`[FPS/MS] No se pudo preparar la configuración: ${error.message}`);
+      } finally { busy = false; }
+    });
+  };
+  performanceGuard = setInterval(inspect, 5000);
+  performanceGuard.unref();
+}
+
 function applyAndLogPerformanceConfiguration(log = console.log) {
   const result = applyPerformanceConfiguration();
+  startPerformanceGuard(log, result);
   if (result.gameRunning) {
     log(`[FPS/MS] PENDIENTE: League sigue abierto. Los archivos de ${result.configDir} no se han cargado de nuevo.`);
-    log('[FPS/MS] Cierra por completo el juego/Replay y vuelve a ejecutar la configuración antes de abrir otro Replay.');
+    log('[FPS/MS] Cierra por completo el juego/Replay y deja SyB3D abierto. Espera el mensaje Preparado con juego cerrado antes de volver a abrir League.');
   } else if (result.configured) {
     log(`[FPS/MS] ShowFPSAndLatency=0 verificado en disco: ${result.configDir}`);
     log('[FPS/MS] Debe comprobarse en un Replay abierto después de esta escritura; la verificación de disco no confirma el resultado visual.');
@@ -352,5 +388,6 @@ module.exports = {
   discoverConfigDir,
   isLeagueGameRunning,
   applyPerformanceConfiguration,
-  applyAndLogPerformanceConfiguration
+  applyAndLogPerformanceConfiguration,
+  startPerformanceGuard
 };
